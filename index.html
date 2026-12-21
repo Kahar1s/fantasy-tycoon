@@ -3,97 +3,756 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ironhearth Guild — Live Game (v15)</title>
+  <title>Ironhearth Guild — Full v15</title>
   <style>
-    :root { --bg:#140e0a; --panel:#211711; --card:#2c1f17; --gold:#d4af37; --purple:#5b2d8e; --text:#f3e8d2; --muted:#b8a384; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:16px; }
-    .shell { max-width:960px; margin:0 auto; background:var(--panel); border:1px solid rgba(212,175,55,.35); border-radius:14px; padding:18px; }
-    .header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid rgba(212,175,55,.25); padding-bottom:12px; }
-    .crest { width:44px; height:44px; border-radius:10px; background:var(--purple); border:2px solid var(--gold); display:grid; place-items:center; font-weight:700; }
-    .row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-    button { background:var(--card); color:var(--text); border:1px solid rgba(212,175,55,.45); border-radius:8px; padding:8px 12px; cursor:pointer; }
-    button.primary { background:var(--purple); border-color:var(--gold); }
-    .arena { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-top:16px; padding:18px; background:#1a120d; border-radius:12px; border:1px solid rgba(212,175,55,.25); }
-    .unit { text-align:center; min-width:110px; }
-    @keyframes lungeRight { 0%,100%{transform:translateX(0)} 50%{transform:translateX(28px)} }
-    @keyframes lungeLeft  { 0%,100%{transform:translateX(0)} 50%{transform:translateX(-28px)} }
-    @keyframes hitShake   { 0%,100%{transform:translateX(0)} 30%{transform:translateX(-7px)} 70%{transform:translateX(7px)} }
-    .anim-atk-p { animation:lungeRight 300ms ease-out; }
-    .anim-atk-e { animation:lungeLeft 300ms ease-out; }
-    .anim-hurt  { animation:hitShake 300ms ease-in-out; }
-    .muted { color:var(--muted); font-size:.9rem; }
+    :root {
+      --bg: #140e0a;
+      --panel: #211711;
+      --card: #2c1f17;
+      --card-2: #36261c;
+      --gold: #d4af37;
+      --gold-dim: rgba(212, 175, 55, 0.32);
+      --purple: #5b2d8e;
+      --purple-hi: #733cb3;
+      --text: #f3e8d2;
+      --muted: #b8a384;
+      --ok: #4ea86d;
+      --warn: #d98a3c;
+      --bad: #c84b4b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #251912 0%, var(--bg) 68%);
+      color: var(--text);
+      padding: 12px;
+      line-height: 1.4;
+    }
+    .shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--gold-dim);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--gold-dim);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .crest {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: linear-gradient(145deg, var(--purple-hi), var(--purple));
+      border: 2px solid var(--gold);
+      display: grid; place-items: center; font-weight: 800; letter-spacing: 0.5px;
+    }
+    h1 { margin: 0; font-size: 1.25rem; cursor: pointer; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--gold-dim);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .stat-box .lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+    .stat-box .val { font-size: 1rem; font-weight: 700; color: var(--gold); margin-top: 2px; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 12px 0 6px;
+      border-bottom: 1px solid var(--gold-dim);
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--gold-dim);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--purple); border-color: var(--gold); }
+    .pane { display: none; padding-top: 12px; }
+    .pane.active { display: block; }
+    button {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--gold-dim);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: var(--purple); border-color: var(--gold); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--gold-dim);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .bar-wrap {
+      height: 8px; background: #120c08; border-radius: 999px; overflow: hidden; margin-top: 5px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--purple-hi), var(--gold)); transition: width 0.2s; }
+    .hp-fill { background: linear-gradient(90deg, #b83b3b, #e36d53); }
+    .arena {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: center;
+      background: #19110c;
+      border: 1px solid var(--gold-dim);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .unit { text-align: center; padding: 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--gold-dim); }
+    @keyframes lungeRight { 0%{transform:translateX(0)} 45%{transform:translateX(30px) scale(1.04)} 100%{transform:translateX(0)} }
+    @keyframes lungeLeft  { 0%{transform:translateX(0)} 45%{transform:translateX(-30px) scale(1.04)} 100%{transform:translateX(0)} }
+    @keyframes hitShake   { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+    @keyframes guardFlash { 0%,100%{box-shadow:0 0 0 transparent} 50%{box-shadow:0 0 18px var(--gold)} }
+    @keyframes evadeHop   { 0%,100%{transform:translateY(0);opacity:1} 50%{transform:translateY(-12px);opacity:0.55} }
+    .anim-atk-p { animation: lungeRight 320ms ease-out; }
+    .anim-atk-e { animation: lungeLeft 320ms ease-out; }
+    .anim-hurt  { animation: hitShake 320ms ease-in-out; }
+    .anim-block { animation: guardFlash 320ms ease-out; }
+    .anim-dodge { animation: evadeHop 320ms ease-out; }
+    .log {
+      max-height: 190px; overflow-y: auto; font-family: ui-monospace, monospace;
+      font-size: 0.8rem; background: #120c08; border: 1px solid var(--gold-dim);
+      border-radius: 10px; padding: 10px; margin-top: 10px;
+    }
+    .ticker-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+    .ticker { background: var(--card); border: 1px solid var(--gold-dim); border-radius: 10px; padding: 9px; text-align: left; }
+    .ticker.selected { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+    canvas { width: 100%; height: 210px; background: #120c08; border: 1px solid var(--gold-dim); border-radius: 10px; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; background: var(--card-2); border: 1px solid var(--gold-dim); }
   </style>
 </head>
 <body>
   <div class="shell">
-    <div class="header">
-      <div class="row">
-        <div class="crest">IG</div>
+    <div class="top">
+      <div class="brand">
+        <div class="crest" id="crestBadge">IG</div>
         <div>
-          <h1 id="guildTitle" style="margin:0;font-size:1.3rem;cursor:pointer;">Ironhearth Guild</h1>
-          <div id="guildMeta" class="muted">Lv. 1 • Save: guild_gold_save_v15</div>
+          <h1 id="guildName" title="Tap to rename guild">Ironhearth Guild</h1>
+          <div class="muted" id="guildSubtitle">Lv. 1 • Save: guild_gold_save_v15</div>
         </div>
       </div>
       <div class="row">
-        <button class="primary" id="btnFight">Run Turn Round</button>
+        <button class="primary" id="btnExport">Export JSON</button>
         <button id="btnImport">Import JSON</button>
-        <button id="btnExport">Export JSON</button>
-        <input id="fileInput" type="file" accept="application/json" style="display:none;" />
+        <button id="btnReset">Reset</button>
+        <input type="file" id="importInput" accept="application/json" style="display:none;" />
       </div>
     </div>
-    <div class="arena">
-      <div id="playerUnit" class="unit"><div><strong>Bram Ironfoot</strong></div><div class="muted">HP <span id="pHp">150</span>/150</div></div>
-      <div id="turnBanner" class="muted">Ready (Action + Bonus • 0.5s pause)</div>
-      <div id="enemyUnit" class="unit"><div><strong>Goblin Cutthroat</strong></div><div class="muted">HP <span id="eHp">90</span>/90</div></div>
+
+    <div class="stats-strip" id="topStats"></div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="combat">Combat</button>
+      <button class="tab-btn" data-tab="businesses">Businesses (10)</button>
+      <button class="tab-btn" data-tab="exchange">Clan Exchange (10)</button>
+      <button class="tab-btn" data-tab="quests">Quests</button>
+      <button class="tab-btn" data-tab="guild">Guild & Stats</button>
     </div>
+
+    <section class="pane active" id="pane-combat">
+      <div class="arena">
+        <div class="unit" id="playerUnit">
+          <div style="font-weight:700;">Bram Ironfoot</div>
+          <div class="muted" id="pHpText">HP 150 / 150</div>
+          <div class="bar-wrap"><div class="bar-fill hp-fill" id="pHpBar" style="width:100%"></div></div>
+          <div class="muted" style="margin-top:6px;" id="pPools">EN 100 • MP 60</div>
+        </div>
+        <div style="text-align:center;min-width:130px;">
+          <div class="pill" id="turnBanner">Ready</div>
+          <div class="muted" style="margin-top:6px;" id="combatMeta">0.5s pause • 1x</div>
+        </div>
+        <div class="unit" id="enemyUnit">
+          <div style="font-weight:700;" id="enemyName">Goblin Cutthroat</div>
+          <div class="muted" id="eHpText">HP 90 / 90</div>
+          <div class="bar-wrap"><div class="bar-fill hp-fill" id="eHpBar" style="width:100%"></div></div>
+          <div class="muted" style="margin-top:6px;" id="enemyTier">Tier 1</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button class="primary" id="btnRound">Run Turn Round</button>
+        <button id="btnToggleAuto">Auto: OFF</button>
+        <button id="btnSpeed">Speed: 1x</button>
+        <button id="btnPotion">Drink Potion (Bonus)</button>
+        <button id="btnCancel">Cancel / Reset HP</button>
+      </div>
+      <div class="log" id="combatLog"></div>
+    </section>
+
+    <section class="pane" id="pane-businesses">
+      <div class="row" style="margin-bottom:10px;">
+        <span class="muted">All 10 businesses begin unowned at Lv. 0. Build, upgrade, hire managers, and assign workers.</span>
+      </div>
+      <div class="grid-2" id="bizGrid"></div>
+    </section>
+
+    <section class="pane" id="pane-exchange">
+      <div class="ticker-list" id="tickerList"></div>
+      <div class="card" style="margin-top:10px;">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <strong id="selectedStockTitle">IHR — Ironhearth Foundry</strong>
+            <div class="muted" id="selectedStockCatalyst">Catalyst: Steady guild demand</div>
+          </div>
+          <div class="pill" id="selectedStockPrice">100.00 G</div>
+        </div>
+        <canvas id="stockChart" width="900" height="210" style="margin-top:8px;"></canvas>
+        <div class="row" style="margin-top:10px;">
+          <button class="primary" id="btnBuy1">Buy 1</button>
+          <button id="btnBuy5">Buy 5</button>
+          <button id="btnBuyMax">Buy Max</button>
+          <button id="btnSell1">Sell 1</button>
+          <button id="btnSellAll">Sell All</button>
+          <button id="btnTickStock">Tick Market</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-quests">
+      <div class="grid-2">
+        <div class="card">
+          <strong>Daily Active Combat Quest</strong>
+          <p class="muted" id="dailyQuestText">Defeat 3 enemies to earn Guild XP and Gold.</p>
+          <div class="bar-wrap"><div class="bar-fill" id="dailyQuestBar" style="width:0%"></div></div>
+          <div class="row" style="margin-top:10px;">
+            <button class="primary" id="btnClaimDaily" disabled>Claim Daily Reward</button>
+          </div>
+        </div>
+        <div class="card">
+          <strong>Passive Quest Slots (Up to 5)</strong>
+          <div class="muted" id="passiveSlotsText" style="margin-bottom:8px;">1 / 5 unlocked</div>
+          <div id="passiveList"></div>
+          <button style="margin-top:8px;" id="btnUnlockSlot">Unlock Passive Slot</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-guild">
+      <div class="grid-2">
+        <div class="card">
+          <strong>6-Stat Guild Bar</strong>
+          <div id="sixStats" style="margin-top:8px;"></div>
+        </div>
+        <div class="card">
+          <strong>Vault & Offline Cap</strong>
+          <div class="muted" style="margin-top:6px;">Max offline income cap: 8 hours. Deposit/withdraw gold to protect against risk.</div>
+          <div class="row" style="margin-top:10px;">
+            <button id="btnDeposit">Deposit 100G to Vault</button>
+            <button id="btnWithdraw">Withdraw 100G</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
+
   <script>
     const SAVE_KEY = "guild_gold_save_v15";
-    let combatEpoch = 0, turnBusy = false;
-    let state = (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || { name:"Ironhearth Guild", level:1 }; } catch { return { name:"Ironhearth Guild", level:1 }; } })();
-    const wait = (ms, ep) => new Promise(r => setTimeout(() => r(ep === combatEpoch), ms));
-    const save = () => localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    const render = () => {
-      document.getElementById("guildTitle").textContent = state.name || "Ironhearth Guild";
-      document.getElementById("guildMeta").textContent = `Lv. ${state.level || 1} • Save: ${SAVE_KEY}`;
+    const MAX_OFFLINE_MS = 8 * 60 * 60 * 1000;
+
+    const BIZ_DEFS = [
+      "Hearthside Tavern", "Ironforge Smithy", "Timber Mill", "Copper Mine", "Herb Apothecary",
+      "Caravan Depot", "Weaver Guild", "Bakery & Granary", "Arcane Scribes", "Harbor Wharf"
+    ];
+
+    const STOCK_DEFS = [
+      ["IHR", "Ironhearth Foundry", 100, "Furnace output steady"],
+      ["OAK", "Oakhaven Timber", 65, "Seasonal build demand"],
+      ["BRW", "Brewers Union", 80, "Festival ale orders"],
+      ["MIN", "Deepvein Ore", 120, "Cart traffic fluctuates"],
+      ["HER", "Greenleaf Co.", 55, "Potion stock rotation"],
+      ["TRD", "Roadwarden Freight", 140, "Trade route patrols"],
+      ["ARC", "Sigil & Quill", 190, "Scroll commissions"],
+      ["GRN", "Sunfield Mills", 75, "Harvest reserves"],
+      ["SHD", "Nightwatch Arms", 155, "Bounty contracts"],
+      ["GLD", "Vaulted Mint", 240, "Bullion reserve index"]
+    ];
+
+    const ENEMIES = [
+      ["Goblin Cutthroat", 90, 12],
+      ["Ironbound Raider", 130, 17],
+      ["Bog Troll", 185, 22],
+      ["Cinder Drake", 250, 29]
+    ];
+
+    function xpForLevel(lvl) {
+      return Math.floor(100 * Math.pow(lvl, 1.35));
+    }
+
+    function defaultState() {
+      const now = Date.now();
+      return {
+        version: "guild_gold_save_v15",
+        name: "Ironhearth Guild",
+        level: 1,
+        xp: 0,
+        gold: 640,
+        vault: 540,
+        lastSeen: now,
+        speed: 1,
+        autoCombat: false,
+        stats: { Might: 12, Guard: 10, Agility: 11, Lore: 9, Craft: 10, Fortune: 11 },
+        combat: { pHp: 150, pMaxHp: 150, en: 100, mp: 60, enemyIdx: 0, eHp: 90, eMaxHp: 90, potions: 3, kills: 0 },
+        businesses: BIZ_DEFS.map((name, i) => ({
+          id: i, name, level: 0, baseCost: 250 + i * 180, baseIncome: 18 + i * 12,
+          manager: false, workers: 0, buildEnd: 0
+        })),
+        stocks: STOCK_DEFS.map(([sym, name, price, catalyst]) => ({
+          sym, name, price, catalyst, shares: 0,
+          history: Array.from({ length: 18 }, (_, k) => +(price * (0.92 + Math.sin(k * 0.6) * 0.06)).toFixed(2))
+        })),
+        quests: {
+          dailyTarget: 3, dailyProgress: 0, dailyClaimed: false,
+          passiveSlots: 1, maxPassiveSlots: 5,
+          passive: [
+            { title: "Patrol East Road", reward: 140, done: false },
+            { title: "Deliver Ore Crates", reward: 220, done: false },
+            { title: "Clear Wolf Den", reward: 310, done: false },
+            { title: "Escort Merchant", reward: 420, done: false },
+            { title: "Audit Guild Ledger", reward: 550, done: false }
+          ]
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let selectedStock = 0;
+    let combatEpoch = 0;
+    let turnBusy = false;
+    let autoTimer = null;
+
+    function saveState() {
+      state.lastSeen = Date.now();
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    }
+
+    function logCombat(msg) {
+      const el = document.getElementById("combatLog");
+      const line = document.createElement("div");
+      line.textContent = `[${new Date().toLocaleTimeString([], { hour12: false })}] ${msg}`;
+      el.prepend(line);
+      while (el.children.length > 40) el.removeChild(el.lastChild);
+    }
+
+    function grantXp(amount) {
+      state.xp += amount;
+      while (state.level < 120 && state.xp >= xpForLevel(state.level)) {
+        state.xp -= xpForLevel(state.level);
+        state.level += 1;
+        state.combat.pMaxHp += 12;
+        state.combat.pHp = state.combat.pMaxHp;
+        Object.keys(state.stats).forEach(k => state.stats[k] += 1);
+        logCombat(`Guild leveled up to Lv. ${state.level}!`);
+      }
+    }
+
+    function applyOfflineIncome() {
+      const elapsed = Math.min(MAX_OFFLINE_MS, Math.max(0, Date.now() - (state.lastSeen || Date.now())));
+      const mins = elapsed / 60000;
+      if (mins < 0.25) return;
+      let perMin = 0;
+      const now = Date.now();
+      state.businesses.forEach(b => {
+        if (b.buildEnd && now >= b.buildEnd) {
+          b.level += 1;
+          b.buildEnd = 0;
+        }
+        if (b.level > 0) {
+          const mult = 1 + (b.manager ? 0.35 : 0) + b.workers * 0.1 + (state.level - 1) * 0.02;
+          perMin += b.baseIncome * b.level * mult;
+        }
+      });
+      const earned = Math.floor(perMin * mins);
+      if (earned > 0) {
+        state.gold += earned;
+        logCombat(`Offline income (capped 8h): +${earned}G`);
+      }
+    }
+
+    const waitMs = (ms, ep) => new Promise(r => setTimeout(() => r(ep === combatEpoch), ms));
+
+    function playOnce(el, cls, ep) {
+      if (!el || ep !== combatEpoch) return;
+      el.classList.remove("anim-atk-p", "anim-atk-e", "anim-hurt", "anim-block", "anim-dodge");
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+
+    async function runCombatRound() {
+      if (turnBusy) return;
+      turnBusy = true;
+      const ep = combatEpoch;
+      const pEl = document.getElementById("playerUnit");
+      const eEl = document.getElementById("enemyUnit");
+      const banner = document.getElementById("turnBanner");
+      const pauseMs = Math.round(500 / state.speed);
+
+      try {
+        // Player Action: 1 attack
+        banner.textContent = "Player Action";
+        playOnce(pEl, "anim-atk-p", ep);
+        if (!(await waitMs(160, ep))) return;
+        const dmg = Math.max(8, Math.round(16 + state.stats.Might * 1.2 + state.level * 0.8));
+        state.combat.eHp = Math.max(0, state.combat.eHp - dmg);
+        playOnce(eEl, "anim-hurt", ep);
+        logCombat(`Bram hits ${ENEMIES[state.combat.enemyIdx][0]} for ${dmg} dmg.`);
+        renderCombat();
+        if (!(await waitMs(340, ep))) return;
+
+        // Player Bonus Action: auto-potion if below 35% HP
+        if (state.combat.eHp > 0 && state.combat.pHp / state.combat.pMaxHp < 0.35 && state.combat.potions > 0) {
+          state.combat.potions -= 1;
+          const heal = 45;
+          state.combat.pHp = Math.min(state.combat.pMaxHp, state.combat.pHp + heal);
+          logCombat(`Bonus Action: Drank potion (+${heal} HP).`);
+          renderCombat();
+        }
+
+        if (state.combat.eHp <= 0) {
+          const rewardGold = 45 + state.combat.enemyIdx * 35;
+          state.gold += rewardGold;
+          state.combat.kills += 1;
+          state.quests.dailyProgress = Math.min(state.quests.dailyTarget, state.quests.dailyProgress + 1);
+          grantXp(35 + state.combat.enemyIdx * 15);
+          logCombat(`Victory! +${rewardGold}G. Advancing enemy.`);
+          state.combat.enemyIdx = (state.combat.enemyIdx + 1) % ENEMIES.length;
+          const [eName, eHp] = ENEMIES[state.combat.enemyIdx];
+          state.combat.eMaxHp = eHp;
+          state.combat.eHp = eHp;
+          saveState();
+          renderAll();
+          return;
+        }
+
+        // Speed-scaled 0.5s inter-turn pause
+        banner.textContent = `Pause (${pauseMs}ms)`;
+        if (!(await waitMs(pauseMs, ep))) return;
+
+        // Enemy Action: 1 attack + defender reaction
+        banner.textContent = "Enemy Action";
+        playOnce(eEl, "anim-atk-e", ep);
+        if (!(await waitMs(160, ep))) return;
+        const rawE = ENEMIES[state.combat.enemyIdx][2];
+        const blocked = Math.random() < Math.min(0.35, state.stats.Guard * 0.012);
+        const eDmg = blocked ? Math.max(2, Math.floor(rawE * 0.4)) : Math.max(4, rawE - Math.floor(state.stats.Guard * 0.25));
+        state.combat.pHp = Math.max(0, state.combat.pHp - eDmg);
+        playOnce(pEl, blocked ? "anim-block" : "anim-hurt", ep);
+        logCombat(`${ENEMIES[state.combat.enemyIdx][0]} ${blocked ? "partially blocked for" : "hits Bram for"} ${eDmg} dmg.`);
+        if (state.combat.pHp <= 0) {
+          state.combat.pHp = state.combat.pMaxHp;
+          state.combat.potions = Math.max(state.combat.potions, 2);
+          combatEpoch++;
+          logCombat("Bram retreated to the guild hall and recovered.");
+        }
+        saveState();
+        renderAll();
+        if (!(await waitMs(340, ep))) return;
+        banner.textContent = "Ready";
+      } finally {
+        if (ep === combatEpoch) turnBusy = false;
+      }
+    }
+
+    function renderTopStats() {
+      const built = state.businesses.filter(b => b.level > 0).length;
+      const boxes = [
+        ["Gold", `${state.gold.toLocaleString()} G`],
+        ["Vault", `${state.vault.toLocaleString()} G`],
+        ["Guild Level", `${state.level} / 120`],
+        ["Businesses", `${built} / 10`],
+        ["Kills", `${state.combat.kills}`]
+      ];
+      document.getElementById("topStats").innerHTML = boxes.map(([l, v]) =>
+        `<div class="stat-box"><div class="lbl">${l}</div><div class="val">${v}</div></div>`
+      ).join("");
+      document.getElementById("guildName").textContent = state.name;
+      document.getElementById("guildSubtitle").textContent =
+        `Lv. ${state.level} • XP ${state.xp}/${xpForLevel(state.level)} • Save: ${SAVE_KEY}`;
+    }
+
+    function renderCombat() {
+      const [eName, eMax] = ENEMIES[state.combat.enemyIdx];
+      document.getElementById("pHpText").textContent = `HP ${state.combat.pHp} / ${state.combat.pMaxHp}`;
+      document.getElementById("pHpBar").style.width = `${(state.combat.pHp / state.combat.pMaxHp) * 100}%`;
+      document.getElementById("pPools").textContent = `EN ${state.combat.en} • MP ${state.combat.mp} • Potions ${state.combat.potions}`;
+      document.getElementById("enemyName").textContent = eName;
+      document.getElementById("eHpText").textContent = `HP ${state.combat.eHp} / ${eMax}`;
+      document.getElementById("eHpBar").style.width = `${(state.combat.eHp / eMax) * 100}%`;
+      document.getElementById("enemyTier").textContent = `Tier ${state.combat.enemyIdx + 1}`;
+      document.getElementById("combatMeta").textContent = `${Math.round(500 / state.speed)}ms pause • ${state.speed}x`;
+      document.getElementById("btnSpeed").textContent = `Speed: ${state.speed}x`;
+      document.getElementById("btnToggleAuto").textContent = `Auto: ${state.autoCombat ? "ON" : "OFF"}`;
+    }
+
+    function renderBusinesses() {
+      const now = Date.now();
+      const grid = document.getElementById("bizGrid");
+      grid.innerHTML = state.businesses.map((b, i) => {
+        const building = b.buildEnd && now < b.buildEnd;
+        const cost = Math.round(b.baseCost * Math.pow(1.25, b.level));
+        const inc = b.level > 0 ? Math.round(b.baseIncome * b.level * (1 + (b.manager ? 0.35 : 0) + b.workers * 0.1)) : 0;
+        return `
+          <div class="card">
+            <div class="row" style="justify-content:space-between;">
+              <strong>${b.name}</strong>
+              <span class="pill">Lv. ${b.level}</span>
+            </div>
+            <div class="muted" style="margin-top:4px;">Income: ${inc} G/min • Mgr: ${b.manager ? "Yes" : "No"} • Workers: ${b.workers}</div>
+            <div class="row" style="margin-top:8px;">
+              <button class="primary" onclick="upgradeBiz(${i})" ${building || state.gold < cost ? "disabled" : ""}>
+                ${building ? "Building..." : (b.level === 0 ? `Build (${cost}G)` : `Upgrade (${cost}G)`)}
+              </button>
+              <button onclick="hireManager(${i})" ${b.manager || state.gold < 400 ? "disabled" : ""}>Manager (400G)</button>
+              <button onclick="addWorker(${i})" ${state.gold < 120 ? "disabled" : ""}>+Worker (120G)</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderExchange() {
+      const list = document.getElementById("tickerList");
+      list.innerHTML = state.stocks.map((s, i) => `
+        <button class="ticker ${i === selectedStock ? "selected" : ""}" onclick="selectStock(${i})">
+          <div class="row" style="justify-content:space-between;"><strong>${s.sym}</strong><span>${s.price.toFixed(1)}G</span></div>
+          <div class="muted">${s.name} • Own: ${s.shares}</div>
+        </button>`).join("");
+      const cur = state.stocks[selectedStock];
+      document.getElementById("selectedStockTitle").textContent = `${cur.sym} — ${cur.name}`;
+      document.getElementById("selectedStockCatalyst").textContent = `Catalyst: ${cur.catalyst} • Owned: ${cur.shares}`;
+      document.getElementById("selectedStockPrice").textContent = `${cur.price.toFixed(2)} G`;
+      drawChart(cur.history);
+    }
+
+    function drawChart(values) {
+      const c = document.getElementById("stockChart");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      const min = Math.min(...values) * 0.95;
+      const max = Math.max(...values) * 1.05;
+      ctx.strokeStyle = "rgba(212,175,55,0.22)";
+      ctx.lineWidth = 1;
+      for (let g = 0; g < 4; g++) {
+        const y = 20 + g * 52;
+        ctx.beginPath(); ctx.moveTo(42, y); ctx.lineTo(c.width - 14, y); ctx.stroke();
+      }
+      ctx.strokeStyle = "#d4af37";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      values.forEach((v, i) => {
+        const x = 42 + (i / Math.max(1, values.length - 1)) * (c.width - 56);
+        const y = 185 - ((v - min) / Math.max(1, max - min)) * 155;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    function renderQuests() {
+      const q = state.quests;
+      document.getElementById("dailyQuestText").textContent =
+        `Defeat ${q.dailyTarget} enemies (${q.dailyProgress}/${q.dailyTarget}) for 250G + 120 XP.`;
+      document.getElementById("dailyQuestBar").style.width = `${(q.dailyProgress / q.dailyTarget) * 100}%`;
+      document.getElementById("btnClaimDaily").disabled = q.dailyProgress < q.dailyTarget || q.dailyClaimed;
+      document.getElementById("passiveSlotsText").textContent = `${q.passiveSlots} / ${q.maxPassiveSlots} unlocked`;
+      document.getElementById("passiveList").innerHTML = q.passive.slice(0, q.passiveSlots).map((p, i) => `
+        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+          <span>${p.title} (${p.reward}G)</span>
+          <button onclick="claimPassive(${i})" ${p.done ? "disabled" : ""}>${p.done ? "Claimed" : "Collect"}</button>
+        </div>`).join("");
+      document.getElementById("btnUnlockSlot").disabled = q.passiveSlots >= q.maxPassiveSlots || state.gold < 350;
+    }
+
+    function renderGuildStats() {
+      document.getElementById("sixStats").innerHTML = Object.entries(state.stats).map(([k, v]) => `
+        <div style="margin-bottom:6px;">
+          <div class="row" style="justify-content:space-between;"><span>${k}</span><strong>${v}</strong></div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${Math.min(100, v * 2)}%"></div></div>
+        </div>`).join("");
+    }
+
+    function renderAll() {
+      renderTopStats();
+      renderCombat();
+      renderBusinesses();
+      renderExchange();
+      renderQuests();
+      renderGuildStats();
+    }
+
+    window.upgradeBiz = (i) => {
+      const b = state.businesses[i];
+      const cost = Math.round(b.baseCost * Math.pow(1.25, b.level));
+      if (state.gold < cost) return;
+      state.gold -= cost;
+      b.buildEnd = Date.now() + 2500;
+      setTimeout(() => {
+        if (b.buildEnd && Date.now() >= b.buildEnd) { b.level += 1; b.buildEnd = 0; saveState(); renderAll(); }
+      }, 2600);
+      saveState(); renderAll();
     };
-    document.getElementById("guildTitle").addEventListener("click", () => {
+    window.hireManager = (i) => {
+      const b = state.businesses[i];
+      if (b.manager || state.gold < 400) return;
+      state.gold -= 400; b.manager = true; saveState(); renderAll();
+    };
+    window.addWorker = (i) => {
+      const b = state.businesses[i];
+      if (state.gold < 120) return;
+      state.gold -= 120; b.workers += 1; saveState(); renderAll();
+    };
+    window.selectStock = (i) => { selectedStock = i; renderExchange(); };
+    window.claimPassive = (i) => {
+      const p = state.quests.passive[i];
+      if (p.done) return;
+      p.done = true; state.gold += p.reward; grantXp(40); saveState(); renderAll();
+    };
+
+    function buyStock(qty) {
+      const s = state.stocks[selectedStock];
+      const actual = qty === Infinity ? Math.floor(state.gold / s.price) : qty;
+      const cost = actual * s.price;
+      if (actual <= 0 || state.gold < cost) return;
+      state.gold -= cost; s.shares += actual; saveState(); renderAll();
+    }
+    function sellStock(qty) {
+      const s = state.stocks[selectedStock];
+      const actual = qty === Infinity ? s.shares : Math.min(s.shares, qty);
+      if (actual <= 0) return;
+      state.gold += +(actual * s.price).toFixed(2); s.shares -= actual; saveState(); renderAll();
+    }
+    function tickMarket() {
+      state.stocks.forEach(s => {
+        const delta = (Math.random() - 0.48) * 0.14;
+        s.price = Math.max(10, +(s.price * (1 + delta)).toFixed(2));
+        s.history.push(s.price);
+        if (s.history.length > 24) s.history.shift();
+      });
+      saveState(); renderExchange();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        combatEpoch++;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`pane-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    document.getElementById("guildName").addEventListener("click", () => {
       const next = prompt("Guild name:", state.name);
-      if (next && next.trim()) { state.name = next.trim(); save(); render(); }
+      if (next && next.trim()) { state.name = next.trim(); saveState(); renderTopStats(); }
+    });
+    document.getElementById("btnRound").addEventListener("click", runCombatRound);
+    document.getElementById("btnSpeed").addEventListener("click", () => {
+      state.speed = state.speed === 1 ? 2 : 1; saveState(); renderCombat();
+    });
+    document.getElementById("btnToggleAuto").addEventListener("click", () => {
+      state.autoCombat = !state.autoCombat;
+      clearInterval(autoTimer);
+      if (state.autoCombat) autoTimer = setInterval(runCombatRound, 1600);
+      saveState(); renderCombat();
+    });
+    document.getElementById("btnPotion").addEventListener("click", () => {
+      if (state.combat.potions <= 0) return;
+      state.combat.potions -= 1;
+      state.combat.pHp = Math.min(state.combat.pMaxHp, state.combat.pHp + 45);
+      logCombat("Manual Bonus Action: Drank potion (+45 HP).");
+      saveState(); renderCombat();
+    });
+    document.getElementById("btnCancel").addEventListener("click", () => {
+      combatEpoch++; turnBusy = false;
+      state.combat.pHp = state.combat.pMaxHp;
+      state.combat.eHp = state.combat.eMaxHp;
+      document.getElementById("turnBanner").textContent = "Ready";
+      saveState(); renderCombat();
+    });
+    document.getElementById("btnBuy1").addEventListener("click", () => buyStock(1));
+    document.getElementById("btnBuy5").addEventListener("click", () => buyStock(5));
+    document.getElementById("btnBuyMax").addEventListener("click", () => buyStock(Infinity));
+    document.getElementById("btnSell1").addEventListener("click", () => sellStock(1));
+    document.getElementById("btnSellAll").addEventListener("click", () => sellStock(Infinity));
+    document.getElementById("btnTickStock").addEventListener("click", tickMarket);
+    document.getElementById("btnClaimDaily").addEventListener("click", () => {
+      state.quests.dailyClaimed = true; state.gold += 250; grantXp(120); saveState(); renderAll();
+    });
+    document.getElementById("btnUnlockSlot").addEventListener("click", () => {
+      if (state.quests.passiveSlots >= state.quests.maxPassiveSlots || state.gold < 350) return;
+      state.gold -= 350; state.quests.passiveSlots += 1; saveState(); renderAll();
+    });
+    document.getElementById("btnDeposit").addEventListener("click", () => {
+      if (state.gold < 100) return; state.gold -= 100; state.vault += 100; saveState(); renderAll();
+    });
+    document.getElementById("btnWithdraw").addEventListener("click", () => {
+      if (state.vault < 100) return; state.vault -= 100; state.gold += 100; saveState(); renderAll();
     });
     document.getElementById("btnExport").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ironhearth_guild_v15_save.json"; a.click();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ironhearth_guild_v15_save.json";
+      a.click();
     });
-    const input = document.getElementById("fileInput");
-    document.getElementById("btnImport").addEventListener("click", () => input.click());
-    input.addEventListener("change", () => {
-      const f = input.files?.[0]; if (!f) return;
+    const imp = document.getElementById("importInput");
+    document.getElementById("btnImport").addEventListener("click", () => imp.click());
+    imp.addEventListener("change", () => {
+      const f = imp.files?.[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = () => { try { state = JSON.parse(r.result); save(); render(); } catch {} };
+      r.onload = () => {
+        try { state = { ...defaultState(), ...JSON.parse(r.result) }; saveState(); renderAll(); }
+        catch { logCombat("Invalid JSON save file."); }
+      };
       r.readAsText(f);
     });
-    document.getElementById("btnFight").addEventListener("click", async () => {
-      if (turnBusy) return; turnBusy = true; const ep = combatEpoch;
-      const pEl = playerUnit, eEl = enemyUnit, banner = turnBanner;
-      try {
-        banner.textContent = "Player Action: Attack";
-        pEl.classList.remove("anim-atk-p","anim-hurt"); void pEl.offsetWidth; pEl.classList.add("anim-atk-p");
-        if (!(await wait(160, ep))) return;
-        eEl.classList.add("anim-hurt"); eHp.textContent = String(Math.max(0, Number(eHp.textContent) - 18));
-        if (!(await wait(340, ep))) return; eEl.classList.remove("anim-hurt");
-        banner.textContent = "Inter-turn pause (0.5s)...";
-        if (!(await wait(500, ep))) return;
-        banner.textContent = "Enemy Action: Attack";
-        eEl.classList.remove("anim-atk-e","anim-hurt"); void eEl.offsetWidth; eEl.classList.add("anim-atk-e");
-        if (!(await wait(160, ep))) return;
-        pEl.classList.add("anim-hurt"); pHp.textContent = String(Math.max(0, Number(pHp.textContent) - 10));
-        if (!(await wait(340, ep))) return; pEl.classList.remove("anim-hurt");
-        banner.textContent = "Round complete";
-      } finally { if (ep === combatEpoch) turnBusy = false; }
+    document.getElementById("btnReset").addEventListener("click", () => {
+      if (!confirm("Reset guild_gold_save_v15 to defaults?")) return;
+      combatEpoch++; state = defaultState(); saveState(); renderAll();
     });
-    render();
+
+    applyOfflineIncome();
+    setInterval(() => {
+      const passivePerSec = state.businesses.reduce((sum, b) =>
+        b.level > 0 ? sum + (b.baseIncome * b.level * (1 + (b.manager ? 0.35 : 0) + b.workers * 0.1)) / 60 : sum, 0);
+      if (passivePerSec > 0) { state.gold += passivePerSec; renderTopStats(); }
+    }, 1000);
+    setInterval(saveState, 15000);
+    renderAll();
   </script>
 </body>
 </html>
