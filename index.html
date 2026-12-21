@@ -2362,15 +2362,6 @@ function getBusinessRate() {
  weaponSvg = hasWeapon
  ? `<line x1="75" y1="84" x2="79" y2="18" stroke="#c9a44c" stroke-width="4.2" stroke-linecap="round"/><circle cx="79" cy="16" r="7.5" fill="#4ea8de" stroke="#e5c675" stroke-width="2"/><circle cx="79" cy="16" r="3" fill="#e6f7ff"/>`
  : `<line x1="76" y1="84" x2="78" y2="32" stroke="#6b4a2b" stroke-width="3" stroke-linecap="round"/><circle cx="78" cy="30" r="4" fill="#7aa8c7"/>`;
- } else if (spec === 'Ranged') {
- weaponSvg = hasWeapon
- ? `<path d="M68 18 Q90 50 68 82" fill="none" stroke="#c9a44c" stroke-width="4.2" stroke-linecap="round"/><line x1="68" y1="19" x2="68" y2="81" stroke="#f0e4cc" stroke-width="1.5"/><line x1="56" y1="50" x2="88" y2="50" stroke="#e5c675" stroke-width="2.2"/>`
- : `<path d="M70 28 Q84 50 70 72" fill="none" stroke="#6b4a2b" stroke-width="3" stroke-linecap="round"/><line x1="70" y1="29" x2="70" y2="71" stroke="#d8cbb8" stroke-width="1.2"/>`;
- } else {
- weaponSvg = hasWeapon
- ? `<rect x="75" y="10" width="6" height="46" rx="2" fill="#e2e8f0" stroke="#c9a44c" stroke-width="1.5"/><polygon points="75,10 78,2 81,10" fill="#fff6dc"/><rect x="68" y="54" width="20" height="5" rx="2" fill="#c9a44c"/><rect x="76" y="59" width="4" height="12" fill="#5a3b22"/>`
- : `<line x1="77" y1="72" x2="77" y2="26" stroke="#b8a488" stroke-width="3.2" stroke-linecap="round"/><line x1="71" y1="56" x2="83" y2="56" stroke="#6b4a2b" stroke-width="3"/>`;
- }
 
  const shieldSvg = hasShield
  ? `<path d="M12 38 H34 V62 C34 74 23 82 23 82 C23 82 12 74 12 62 Z" fill="${(shieldGear && shieldGear.color) || '#8b5a2b'}" stroke="#e5c675" stroke-width="2.6"/><path d="M23 43 V74 M15 58 H31" stroke="#e5c675" stroke-width="2"/>`
@@ -2401,25 +2392,6 @@ function getBusinessRate() {
  <text x="50" y="97" text-anchor="middle" fill="#e5c675" font-size="9.5" font-weight="bold">Lv.${lvl}</text>
  </svg>`;
 }
- if (spec === 'Ranged') {
- return `<svg width="88" height="88" viewBox="0 0 100 100">
- <ellipse cx="50" cy="89" rx="28" ry="6" fill="rgba(0,0,0,0.45)"/>
- <rect x="26" y="34" width="8" height="26" rx="2" transform="rotate(-18 30 47)" fill="#6b4226" stroke="#1b1410" stroke-width="1.8"/>
- <line x1="25" y1="30" x2="29" y2="38" stroke="#e5c675" stroke-width="2"/>
- <line x1="30" y1="28" x2="32" y2="37" stroke="#f0e4cc" stroke-width="2"/>
- <rect x="38" y="68" width="9" height="15" rx="3" fill="#3a2515"/>
- <rect x="53" y="68" width="9" height="15" rx="3" fill="#3a2515"/>
- <path d="M35 42 L65 42 L62 72 L38 72 Z" fill="#2f5d3a" stroke="#c9a44c" stroke-width="2"/>
- <path d="M34 42 Q50 52 66 42" fill="none" stroke="#6b4226" stroke-width="4"/>
- <circle cx="50" cy="30" r="11" fill="#e6c49a" stroke="#1b1410" stroke-width="2"/>
- <path d="M35 30 Q50 10 65 30 Q58 20 50 20 Q42 20 35 30 Z" fill="#22452b" stroke="#1b1410" stroke-width="1.5"/>
- <path d="M68 20 Q88 50 68 80" fill="none" stroke="#9c6b3b" stroke-width="4" stroke-linecap="round"/>
- <line x1="68" y1="21" x2="68" y2="79" stroke="#f0e4cc" stroke-width="1.4"/>
- <line x1="56" y1="50" x2="86" y2="50" stroke="#f0e4cc" stroke-width="2"/>
- <polygon points="86,46 93,50 86,54" fill="#cbd5e0"/>
- <text x="50" y="97" text-anchor="middle" fill="#e5c675" font-size="9.5" font-weight="bold">Lv.${lvl}</text>
- </svg>`;
- }
  /* Full Custom Monster SVGs */
  function renderMonsterSvg(m) {
  if (m.id === 'goblin' || m.id === 'orc') {
