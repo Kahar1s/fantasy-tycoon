@@ -434,16 +434,96 @@
  }
 
  .supplies-bar {
- display: flex;
- flex-wrap: wrap;
- align-items: center;
- gap: 10px;
- background: var(--panel-alt);
- border: 1px solid var(--border-subtle);
- border-radius: 9px;
- padding: 8px 10px;
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 8px;
+ background: linear-gradient(180deg, rgba(42, 31, 24, 0.95) 0%, rgba(27, 20, 16, 0.98) 100%);
+ border: 1px solid var(--border);
+ border-radius: 11px;
+ padding: 10px;
  margin: 8px 0;
  font-size: 12px;
+ box-shadow: inset 0 1px 0 rgba(229, 198, 117, 0.12);
+ }
+ @media (max-width: 600px) { .supplies-bar { grid-template-columns: 1fr; } }
+ .supply-cell {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ background: var(--panel);
+ border: 1px solid var(--border-subtle);
+ border-radius: 9px;
+ padding: 7px 9px;
+ }
+ .supply-meta {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ min-width: 0;
+ color: var(--text);
+ font-weight: 600;
+ }
+ .badge.hp-pot {
+ background: transparent;
+ border: none;
+ padding: 0;
+ border-radius: 0;
+ color: inherit;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 0;
+ box-shadow: none;
+ }
+ .supply-cell { cursor: pointer; transition: border-color 0.12s ease, transform 0.1s ease; }
+ .supply-cell:hover { border-color: var(--gold-bright); }
+ .supply-picker-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+ gap: 8px;
+ margin-top: 8px;
+ }
+ .supply-option-card {
+ display: flex;
+ flex-direction: column;
+ gap: 4px;
+ background: var(--panel);
+ border: 1px solid var(--border-subtle);
+ border-radius: 9px;
+ padding: 8px;
+ text-align: left;
+ cursor: pointer;
+ }
+ .supply-option-card.active {
+ border-color: var(--gold-bright);
+ background: #463225;
+ }
+ .supply-icon-hero.badge.hp-pot {
+ background: transparent;
+ border: none;
+ padding: 0;
+ border-radius: 0;
+ box-shadow: none;
+ }
+ .supply-icon-hero {
+ width: 56px;
+ height: 56px;
+ border-radius: 12px;
+ background: var(--bg-deep);
+ border: 1.5px solid var(--gold);
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ font-size: 24px;
+ cursor: pointer;
+ }
+
+ .supply-controls {
+ display: flex;
+ align-items: center;
+ gap: 5px;
+ flex-shrink: 0;
  }
 
  /* Combat Arena */
@@ -904,25 +984,52 @@
  };
 
  const GEAR_CATALOG = [
- { id: 'iron_blade', name: 'Iron Broadsword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', atk: 8, def: 0, hp: 0, price: 85, reqLvl: 1 },
- { id: 'steel_axe', name: 'Runed Battleaxe', slot: 'mainHand', cat: 'weapons', spec: 'Melee', atk: 18, def: 0, hp: 0, price: 260, reqLvl: 8 },
- { id: 'arcane_staff', name: 'Arcane Staff', slot: 'mainHand', cat: 'weapons', spec: 'Magic', atk: 14, def: 0, hp: 10, price: 150, reqLvl: 4 },
- { id: 'frost_wand', name: 'Frostweave Staff', slot: 'mainHand', cat: 'weapons', spec: 'Magic', atk: 24, def: 0, hp: 15, price: 320, reqLvl: 14 },
- { id: 'yew_bow', name: 'Yew Longbow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', atk: 13, def: 0, hp: 0, price: 140, reqLvl: 4 },
- { id: 'ash_crossbow', name: 'Arbalest Crossbow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', atk: 22, def: 0, hp: 0, price: 300, reqLvl: 12 },
- { id: 'bastion_mace', name: 'Bastion Mace', slot: 'mainHand', cat: 'weapons', spec: 'Defense', atk: 10, def: 6, hp: 20, price: 165, reqLvl: 5 },
- { id: 'buckler', name: 'Oak Buckler', slot: 'offhand', cat: 'armours', spec: 'All', atk: 0, def: 5, hp: 15, price: 75, reqLvl: 1 },
- { id: 'kite_shield', name: 'Tower Shield', slot: 'offhand', cat: 'armours', spec: 'Defense', atk: 0, def: 13, hp: 45, price: 210, reqLvl: 10 },
- { id: 'plate_mail', name: 'Plate Mail', slot: 'chest', cat: 'armours', spec: 'Melee', atk: 2, def: 11, hp: 50, price: 190, reqLvl: 7 },
- { id: 'cloth_robes', name: 'Cloth Robes', slot: 'chest', cat: 'armours', spec: 'Magic', atk: 4, def: 6, hp: 30, price: 155, reqLvl: 5 },
- { id: 'leather_tunic', name: 'Leather Tunic', slot: 'chest', cat: 'armours', spec: 'Ranged', atk: 3, def: 8, hp: 35, price: 160, reqLvl: 6 },
- { id: 'bastion_helm', name: 'Bastion Helm', slot: 'helm', cat: 'armours', spec: 'Defense', atk: 1, def: 9, hp: 35, price: 145, reqLvl: 6 },
- { id: 'iron_helm', name: 'Bascinet Helm', slot: 'helm', cat: 'armours', spec: 'All', atk: 1, def: 5, hp: 20, price: 95, reqLvl: 2 },
- { id: 'plate_greaves', name: 'Iron Greaves', slot: 'legs', cat: 'armours', spec: 'All', atk: 0, def: 6, hp: 25, price: 115, reqLvl: 4 },
- { id: 'march_boots', name: 'Marching Boots', slot: 'boots', cat: 'armours', spec: 'All', atk: 0, def: 4, hp: 15, price: 70, reqLvl: 1 },
- { id: 'gauntlets', name: 'Smith Gauntlets', slot: 'gloves', cat: 'armours', spec: 'All', atk: 3, def: 3, hp: 0, price: 85, reqLvl: 2 },
- { id: 'amber_torc', name: 'Amber Torc', slot: 'necklace', cat: 'armours', spec: 'All', atk: 2, def: 2, hp: 20, price: 125, reqLvl: 5 },
- { id: 'signet_ring', name: 'Guild Signet', slot: 'ring', cat: 'armours', spec: 'All', atk: 4, def: 2, hp: 15, price: 165, reqLvl: 8 }
+ // Starter (lesser gear)
+ { id: 'rusty_sword', name: 'Rusty Sword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'starter', color: '#7a5230', atk: 4, def: 0, hp: 0, price: 25, reqLvl: 1, questOnly: false },
+ { id: 'wooden_shield', name: 'Wooden Shield', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'starter', color: '#8b5a2b', atk: 0, def: 3, hp: 10, price: 25, reqLvl: 1, questOnly: false },
+ { id: 'apprentice_staff', name: 'Apprentice Staff', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'starter', color: '#7a5230', atk: 5, def: 0, hp: 5, price: 30, reqLvl: 1, questOnly: false },
+ { id: 'short_bow', name: 'Shortbow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'starter', color: '#7a5230', atk: 5, def: 0, hp: 0, price: 30, reqLvl: 1, questOnly: false },
+ // Bronze (purchasable/discoverable)
+ { id: 'bronze_sword', name: 'Bronze Sword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'bronze', color: '#c87533', atk: 9, def: 0, hp: 0, price: 85, reqLvl: 1, questOnly: false },
+ { id: 'bronze_shield', name: 'Bronze Shield', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'bronze', color: '#c87533', atk: 0, def: 7, hp: 20, price: 80, reqLvl: 1, questOnly: false },
+ { id: 'bronze_plate', name: 'Bronze Platebody', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'bronze', color: '#c87533', atk: 1, def: 8, hp: 25, price: 110, reqLvl: 1, questOnly: false },
+ { id: 'bronze_helm', name: 'Bronze Helm', slot: 'helm', cat: 'armours', spec: 'Melee', tier: 'bronze', color: '#c87533', atk: 0, def: 5, hp: 15, price: 75, reqLvl: 1, questOnly: false },
+ // Iron (purchasable/discoverable)
+ { id: 'iron_blade', name: 'Iron Broadsword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'iron', color: '#8b97a8', atk: 14, def: 0, hp: 0, price: 165, reqLvl: 6, questOnly: false },
+ { id: 'iron_shield', name: 'Iron Shield', slot: 'offhand', cat: 'armours', spec: 'Defense', tier: 'iron', color: '#8b97a8', atk: 0, def: 12, hp: 35, price: 150, reqLvl: 6, questOnly: false },
+ { id: 'iron_plate', name: 'Iron Platebody', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'iron', color: '#8b97a8', atk: 2, def: 13, hp: 45, price: 210, reqLvl: 6, questOnly: false },
+ { id: 'oak_bow', name: 'Oak Longbow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'iron', color: '#8b5a2b', atk: 14, def: 0, hp: 0, price: 160, reqLvl: 6, questOnly: false },
+ { id: 'studded_leather', name: 'Studded Leather Tunic', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'iron', color: '#6b4226', atk: 2, def: 10, hp: 35, price: 185, reqLvl: 6, questOnly: false },
+ { id: 'arcane_staff', name: 'Arcane Staff', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'iron', color: '#4ea8de', atk: 15, def: 0, hp: 15, price: 175, reqLvl: 6, questOnly: false },
+ { id: 'cloth_robes', name: 'Enchanted Robes', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'iron', color: '#5b2d8e', atk: 4, def: 9, hp: 30, price: 180, reqLvl: 6, questOnly: false },
+ // Steel (purchasable/discoverable)
+ { id: 'steel_axe', name: 'Steel Battleaxe', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'steel', color: '#cbd5e0', atk: 24, def: 0, hp: 0, price: 340, reqLvl: 16, questOnly: false },
+ { id: 'steel_plate', name: 'Steel Platebody', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'steel', color: '#cbd5e0', atk: 3, def: 20, hp: 70, price: 390, reqLvl: 16, questOnly: false },
+ { id: 'yew_bow', name: 'Yew Composite Bow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'steel', color: '#c9a44c', atk: 24, def: 0, hp: 0, price: 330, reqLvl: 16, questOnly: false },
+ { id: 'mystic_staff', name: 'Mystic Staff', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'steel', color: '#9f7aea', atk: 25, def: 0, hp: 25, price: 350, reqLvl: 16, questOnly: false },
+ // Mithril (purchasable/discoverable)
+ { id: 'mithril_blade', name: 'Mithril Greatsword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'mithril', color: '#4ea8de', atk: 38, def: 0, hp: 0, price: 780, reqLvl: 32, questOnly: false },
+ { id: 'mithril_plate', name: 'Mithril Platebody', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'mithril', color: '#4ea8de', atk: 5, def: 32, hp: 110, price: 860, reqLvl: 32, questOnly: false },
+ { id: 'mithril_bow', name: 'Mithril Recurve Bow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'mithril', color: '#4ea8de', atk: 38, def: 0, hp: 0, price: 770, reqLvl: 32, questOnly: false },
+ { id: 'mithril_robes', name: 'Mithrilweave Robes', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'mithril', color: '#4ea8de', atk: 8, def: 24, hp: 85, price: 810, reqLvl: 32, questOnly: false },
+ // Runite (quest-only)
+ { id: 'runite_blade', name: 'Runite Longsword', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'runite', color: '#38b2ac', atk: 58, def: 0, hp: 0, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'runite_plate', name: 'Runite Platebody', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'runite', color: '#38b2ac', atk: 8, def: 48, hp: 170, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'runite_bow', name: 'Runite Warbow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'runite', color: '#38b2ac', atk: 58, def: 0, hp: 0, price: 0, reqLvl: 55, questOnly: true },
+ { id: 'runite_robes', name: 'Runic Silk Robes', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'runite', color: '#38b2ac', atk: 12, def: 36, hp: 135, price: 0, reqLvl: 55, questOnly: true },
+ // Top tier (quest-only): Dragon (Melee), Dragonhide (Ranged), Crystal Thread (Mage)
+ { id: 'dragon_blade', name: 'Dragon Scimitar', slot: 'mainHand', cat: 'weapons', spec: 'Melee', tier: 'dragon', color: '#d94336', atk: 86, def: 4, hp: 30, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'dragon_plate', name: 'Dragon Platebody', slot: 'chest', cat: 'armours', spec: 'Melee', tier: 'dragon', color: '#d94336', atk: 12, def: 72, hp: 260, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'dragonhide_bow', name: 'Dragonhide Greatbow', slot: 'mainHand', cat: 'weapons', spec: 'Ranged', tier: 'dragonhide', color: '#9b2c2c', atk: 86, def: 3, hp: 25, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'dragonhide_tunic', name: 'Dragonhide Brigandine', slot: 'chest', cat: 'armours', spec: 'Ranged', tier: 'dragonhide', color: '#9b2c2c', atk: 14, def: 64, hp: 235, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'crystal_staff', name: 'Crystal Thread Staff', slot: 'mainHand', cat: 'weapons', spec: 'Magic', tier: 'crystal', color: '#9f7aea', atk: 88, def: 4, hp: 40, price: 0, reqLvl: 75, questOnly: true },
+ { id: 'crystal_robes', name: 'Crystal Thread Vestments', slot: 'chest', cat: 'armours', spec: 'Magic', tier: 'crystal', color: '#9f7aea', atk: 18, def: 56, hp: 210, price: 0, reqLvl: 75, questOnly: true },
+ // Shared/utility slots
+ { id: 'march_boots', name: 'Marching Boots', slot: 'boots', cat: 'armours', spec: 'All', tier: 'starter', color: '#6b4226', atk: 0, def: 4, hp: 15, price: 70, reqLvl: 1, questOnly: false },
+ { id: 'plate_greaves', name: 'Iron Greaves', slot: 'legs', cat: 'armours', spec: 'Melee', tier: 'iron', color: '#8b97a8', atk: 0, def: 8, hp: 25, price: 115, reqLvl: 6, questOnly: false },
+ { id: 'gauntlets', name: 'Smith Gauntlets', slot: 'gloves', cat: 'armours', spec: 'Melee', tier: 'bronze', color: '#c87533', atk: 3, def: 4, hp: 0, price: 85, reqLvl: 1, questOnly: false },
+ { id: 'amber_torc', name: 'Amber Torc', slot: 'necklace', cat: 'armours', spec: 'All', tier: 'bronze', color: '#c9a44c', atk: 2, def: 2, hp: 20, price: 125, reqLvl: 5, questOnly: false },
+ { id: 'signet_ring', name: 'Guild Signet', slot: 'ring', cat: 'armours', spec: 'All', tier: 'steel', color: '#e5c675', atk: 4, def: 2, hp: 15, price: 165, reqLvl: 15, questOnly: false }
  ];
 
  const SPEC_SKILLS = {
@@ -1206,15 +1313,14 @@
  settings: { volume: 60, sfxEnabled: true, floatingNumbers: true, restockNotify: true },
  upgrades: { autoRestockOwned: false, treasuryRank: 0, bannerOwned: false, trainingOwned: false },
  activeTab: 'combat',
- gold: 560,
- clanXp: 120,
- vault: 60,
+ gold: 0, clanXp: 0, vault: 0,
  foodInv: { dried_fish: 6, hearth_bread: 4, salted_steak: 2, honeyed_roast: 0, venison_stew: 0 },
  potionInv: { minor_pot: 3, greater_pot: 1, superior_elixir: 0, vitality_elixir: 0, draught_vigor: 2, stamina_tonic: 0, mana_vial: 2, arcane_elixir: 0 },
  autoFoodPct: 65,
  autoPotionPct: 30,
  autoEnPct: 25,
  autoMpPct: 25,
+ selectedSupplyId: { food: 'auto', hp: 'auto', en: 'auto', mp: 'auto' },
  foodCd: 0,
  hpPotCd: 0,
  enPotCd: 0,
@@ -1246,36 +1352,18 @@
  skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 },
  hp: 135, energy: 100, magic: 65, currentHp: 135, currentEnergy: 100, currentMagic: 65,
  melee: 5, ranged: 2, atk: 12, def: 4, mag: 1, hospitality: 4, craft: 11, logistics: 5, finance: 4,
- bizBoost: 0.08, equipped: {}, injured: false
+ bizBoost: 0.08, equipped: { mainHand: 'rusty_sword' }, injured: false
  },
  {
  id: 'm2', name: 'Sera Frostveil', role: 'idle', assignedBusiness: null, spec: 'Magic',
- specialty: 'Finance', synergy: 'Magic / Finance', xp: 850,
- skills: { melee: 1, ranged: 2, magic: 8, defense: 3 },
+ specialty: 'Finance', synergy: 'Magic / Finance', xp: 0,
+ skills: { melee: 1, ranged: 2, magic: 1, defense: 1 },
  skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 },
  hp: 95, energy: 90, magic: 120, currentHp: 95, currentEnergy: 90, currentMagic: 120,
- melee: 1, ranged: 2, atk: 8, def: 3, mag: 8, hospitality: 6, craft: 5, logistics: 8, finance: 13,
- bizBoost: 0.12, equipped: {}, injured: false
- },
- {
- id: 'm3', name: 'Lyra Scales', role: 'idle', assignedBusiness: null, spec: 'Ranged',
- specialty: 'Hospitality', synergy: 'Hospitality (Tavern)', xp: 140,
- skills: { melee: 2, ranged: 6, magic: 2, defense: 3 },
- skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 },
- hp: 100, energy: 105, magic: 80, currentHp: 100, currentEnergy: 105, currentMagic: 80,
- melee: 2, ranged: 6, atk: 9, def: 3, mag: 2, hospitality: 15, craft: 6, logistics: 9, finance: 10,
- bizBoost: 0.14, equipped: {}, injured: false
- },
- {
- id: 'm4', name: 'Garrick Stone', role: 'idle', assignedBusiness: null, spec: 'Defense',
- specialty: 'Logistics', synergy: 'Defense / Logistics', xp: 40,
- skills: { melee: 3, ranged: 1, magic: 1, defense: 7 },
- skillXp: { melee: 0, ranged: 0, magic: 0, defense: 0 },
- hp: 150, energy: 95, magic: 60, currentHp: 150, currentEnergy: 95, currentMagic: 60,
- melee: 3, ranged: 1, atk: 8, def: 7, mag: 1, hospitality: 5, craft: 8, logistics: 14, finance: 6,
- bizBoost: 0.11, equipped: {}, injured: false
+ melee: 1, ranged: 2, atk: 8, def: 1, mag: 1, hospitality: 6, craft: 5, logistics: 8, finance: 13,
+ bizBoost: 0.12, equipped: { mainHand: 'apprentice_staff' }, injured: false
  }
- ],
+  ],
  recruitPool: [],
  recruitReadyAt: 0,
  rosterOpen: { members: true, recruits: true },
@@ -1287,6 +1375,8 @@
  activeDailyQuestId: null,
  dailyBonusClaimed: false,
  passiveQuestOpen: { supply: true, scouting: false, trade: false },
+ passivePoolResetAt: 0,
+ passivePool: null,
  passiveRuns: [],
  businesses: {
  tavern: 0, smithy: 0, mill: 0, caravan: 0, apothecary: 0,
@@ -1333,6 +1423,7 @@
  merged.settings = Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {});
  merged.upgrades = Object.assign({}, DEFAULT_STATE.upgrades, parsed.upgrades || {});
  merged.foodInv = Object.assign({}, DEFAULT_STATE.foodInv, parsed.foodInv || {});
+ merged.selectedSupplyId = Object.assign({ food: 'auto', hp: 'auto', en: 'auto', mp: 'auto' }, parsed.selectedSupplyId || {});
  merged.potionInv = Object.assign({}, DEFAULT_STATE.potionInv, parsed.potionInv || {});
  merged.shopOpen = Object.assign({}, DEFAULT_STATE.shopOpen, parsed.shopOpen || {});
  merged.invOpen = Object.assign({}, DEFAULT_STATE.invOpen, parsed.invOpen || {});
@@ -1347,6 +1438,8 @@
  merged.bizTimers = parsed.bizTimers && typeof parsed.bizTimers === 'object' ? parsed.bizTimers : {};
  merged.lastCastSkillId = parsed.lastCastSkillId && typeof parsed.lastCastSkillId === 'object' ? parsed.lastCastSkillId : {};
  merged.passiveRuns = Array.isArray(parsed.passiveRuns) ? parsed.passiveRuns : [];
+ merged.passivePool = parsed.passivePool && typeof parsed.passivePool === 'object' ? parsed.passivePool : null;
+ merged.passivePoolResetAt = Number(parsed.passivePoolResetAt) || 0;
  if (!Array.isArray(merged.stocks) || merged.stocks.length < DEFAULT_STOCKS.length) {
  merged.stocks = JSON.parse(JSON.stringify(DEFAULT_STOCKS));
  }
@@ -1524,13 +1617,157 @@ function getMaxClanMembers() {
  return equippedCount;
  }
 
- function getMember(id) { return state.members.find(m => m.id === id); }
- function getMaxCombatSlots() {
+ function getMaxTrainingSlots() {
  const lvl = xpProgress(state.clanXp).lvl;
- if (lvl >= 10) return 3;
- if (lvl >= 5) return 2;
- return 1;
+ return Math.max(1, Math.min(10, 1 + Math.floor(((lvl - 1) / 119) * 9)));
+}
+function getMemberTrainingXpPerSec(m) {
+ const mLvl = levelFromXp(m.xp);
+ const eligible = MONSTERS.filter(x => x.level <= mLvl);
+ const topMon = eligible.length ? eligible[eligible.length - 1] : MONSTERS[0];
+ const combatXp = topMon.xp * PROGRESSION_XP_MULT;
+ return (combatXp * 0.20) / 12;
+}
+function getSupplyCatalog(kind) {
+ if (kind === 'food') return FOOD_CATALOG;
+ return POTION_CATALOG.filter(p => (p.kind || 'hp') === kind);
+}
+function getSupplyInv(kind) {
+ return kind === 'food' ? state.foodInv : state.potionInv;
+}
+function renderHpPotionSvg(size) {
+ const s = size || 14;
+ return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" style="display:inline-block;vertical-align:middle;flex-shrink:0;">
+ <rect x="9" y="2" width="6" height="3.5" rx="1" fill="#c9a44c"/>
+ <path d="M10 5.5 H14 L15.5 9.2 C18.6 10.7 20 13.4 20 16.3 C20 19.8 17.1 22 12 22 C6.9 22 4 19.8 4 16.3 C4 13.4 5.4 10.7 8.5 9.2 Z" fill="#d94336" stroke="#87231a" stroke-width="1.5" stroke-linejoin="round"/>
+ <path d="M8.5 14.2 Q12 15.8 15.5 14.2" fill="none" stroke="#ff9c94" stroke-width="1.4" stroke-linecap="round"/>
+ <circle cx="9.2" cy="12.5" r="1.3" fill="#ffd1cc" opacity="0.85"/>
+ </svg>`;
+}
+function getSupplyIcon(kind, itemId) {
+ if (kind === 'hp') return renderHpPotionSvg(32);
+ if (kind === 'en') return '⚡';
+ if (kind === 'mp') return '💧';
+ if (itemId === 'dried_fish') return '🐟';
+ if (itemId === 'hearth_bread') return '🍞';
+ if (itemId === 'salted_steak') return '🥩';
+ if (itemId === 'honeyed_roast') return '🍖';
+ if (itemId === 'venison_stew') return '🍲';
+ return '🍞';
+}
+function getBestSupplyItem(kind) {
+ const cat = getSupplyCatalog(kind);
+ const inv = getSupplyInv(kind);
+ for (let i = cat.length - 1; i >= 0; i--) {
+ const item = cat[i];
+ if ((inv[item.id] || 0) > 0) return item;
  }
+ return null;
+}
+function getActiveSupplyItem(kind) {
+ const cat = getSupplyCatalog(kind);
+ const inv = getSupplyInv(kind);
+ const selId = (state.selectedSupplyId && state.selectedSupplyId[kind]) || 'auto';
+ if (selId && selId !== 'auto') {
+ const idx = cat.findIndex(x => x.id === selId);
+ if (idx >= 0) {
+ if ((inv[cat[idx].id] || 0) > 0) return cat[idx];
+ // Selected item ran out: shift to next best available option (preferring lower tiers first, then higher)
+ for (let i = idx - 1; i >= 0; i--) {
+ if ((inv[cat[i].id] || 0) > 0) {
+ state.selectedSupplyId[kind] = cat[i].id;
+ return cat[i];
+ }
+ }
+ for (let i = idx + 1; i < cat.length; i++) {
+ if ((inv[cat[i].id] || 0) > 0) {
+ state.selectedSupplyId[kind] = cat[i].id;
+ return cat[i];
+ }
+ }
+ state.selectedSupplyId[kind] = 'auto';
+ }
+ }
+ return getBestSupplyItem(kind);
+}
+function consumeSupplyWithFallback(kind) {
+ const cat = getSupplyCatalog(kind);
+ const inv = getSupplyInv(kind);
+ const selId = (state.selectedSupplyId && state.selectedSupplyId[kind]) || 'auto';
+ if (selId && selId !== 'auto') {
+ const idx = cat.findIndex(x => x.id === selId);
+ if (idx >= 0) {
+ if ((inv[cat[idx].id] || 0) > 0) {
+ inv[cat[idx].id]--;
+ return cat[idx];
+ }
+ for (let i = idx - 1; i >= 0; i--) {
+ if ((inv[cat[i].id] || 0) > 0) {
+ inv[cat[i].id]--;
+ state.selectedSupplyId[kind] = cat[i].id;
+ return cat[i];
+ }
+ }
+ for (let i = idx + 1; i < cat.length; i++) {
+ if ((inv[cat[i].id] || 0) > 0) {
+ inv[cat[i].id]--;
+ state.selectedSupplyId[kind] = cat[i].id;
+ return cat[i];
+ }
+ }
+ state.selectedSupplyId[kind] = 'auto';
+ }
+ }
+ return consumeHighest(cat, inv, kind === 'food' ? null : kind);
+}
+function openSupplyModal(kind, pickerOpen) {
+ const labels = { food: 'Food Rations', hp: 'Health Potions', en: 'Energy Potions', mp: 'Magic Potions' };
+ const statLbl = kind === 'en' ? 'EN' : kind === 'mp' ? 'MP' : 'HP';
+ const cat = getSupplyCatalog(kind);
+ const inv = getSupplyInv(kind);
+ const active = getActiveSupplyItem(kind);
+ const best = getBestSupplyItem(kind);
+ const selId = (state.selectedSupplyId && state.selectedSupplyId[kind]) || 'auto';
+ const activeCount = active ? (inv[active.id] || 0) : 0;
+
+ document.getElementById('modalBody').innerHTML = `
+ <div class="row-between" style="margin-bottom:10px;">
+ <h2 style="color:var(--gold-bright);">${labels[kind] || 'Supply'}</h2>
+ <button type="button" data-action="close-modal">Close</button>
+ </div>
+ <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+ <button type="button" class="supply-icon-hero ${kind === 'hp' ? 'badge hp-pot' : ''}" data-toggle-supply-picker="${kind}" title="Click to choose from inventory">
+ ${getSupplyIcon(kind, active ? active.id : null)}
+ </button>
+ <div style="flex:1;min-width:190px;">
+ <div style="font-size:15px;font-weight:700;color:var(--gold-bright);">${active ? active.name : 'None in Inventory'}</div>
+ <div class="muted">${active ? `Restores +${active.heal} ${statLbl} • Stock: ${activeCount}` : 'Buy more in Shop to equip.'}</div>
+ <div class="muted" style="font-size:11px;margin-top:2px;">Click the icon to switch items from your inventory.</div>
+ </div>
+ <button type="button" class="btn-gold btn-sm" data-use-best-supply="${kind}" ${best ? '' : 'disabled'}>Use Best${best ? ` (${best.name})` : ''}</button>
+ </div>
+ ${pickerOpen ? `<div class="settings-section">
+ <h3>Select From Inventory</h3>
+ <div class="supply-picker-grid">
+ <button type="button" class="supply-option-card ${selId === 'auto' ? 'active' : ''}" data-pick-supply-item="${kind}" data-supply-item-id="auto">
+ <strong>Auto (Best Available)</strong>
+ <span class="muted">${best ? `${best.name} (x${inv[best.id] || 0})` : 'Empty'}</span>
+ </button>
+ ${cat.map(item => {
+ const cnt = inv[item.id] || 0;
+ return `<button type="button" class="supply-option-card ${selId === item.id ? 'active' : ''}" data-pick-supply-item="${kind}" data-supply-item-id="${item.id}">
+ <div class="row-between"><strong>${getSupplyIcon(kind, item.id)} ${item.name}</strong><span>x${cnt}</span></div>
+ <span class="muted">+${item.heal} ${statLbl}</span>
+ </button>`;
+ }).join('')}
+ </div>
+ </div>` : ''}
+ `;
+ document.getElementById('modalOverlay').classList.add('open');
+}
+
+function getMember(id) { return state.members.find(m => m.id === id); }
+ function getMaxCombatSlots() { return 1; }
  function getMaxPassiveSlots() {
  const lvl = xpProgress(state.clanXp).lvl;
  let count = 1;
@@ -1598,11 +1835,52 @@ function getMaxClanMembers() {
  }
  function canEquip(item, member) {
  if (!item || !member) return false;
- return item.spec === 'All' || item.spec === (member.spec || 'Melee');
+ const mSpec = member.spec || 'Melee';
+ const specOk = item.spec === 'All' || item.spec === mSpec || (item.spec === 'Melee' && mSpec === 'Defense');
+ const lvlOk = levelFromXp(member.xp) >= (item.reqLvl || 1);
+ return specOk && lvlOk;
  }
- function findPassiveQuestDef(qid) {
- for (const cat of Object.keys(PASSIVE_QUESTS)) {
- const found = PASSIVE_QUESTS[cat].find(q => q.id === qid);
+ const PASSIVE_INTERVAL_MS = 8 * 3600 * 1000;
+const PASSIVE_SUPPLY_POOL = [
+ { id: 'ps_fish', name: 'Coastal Supply Run', diff: 'Easy', reqLvl: 1, treasureChance: 0.06, reqMembers: 1, durSec: 60, baseGold: 32, baseXp: 45, desc: 'Ferry dried fish and hearth bread from the port.', bonusLabel: '+2 Bread & +1 Minor Pot' },
+ { id: 'ps_timber', name: 'Timber Wagon Haul', diff: 'Medium', reqLvl: 8, treasureChance: 0.18, reqMembers: 1, durSec: 300, baseGold: 85, baseXp: 130, desc: 'Deliver seasoned oak planks to the guild hall.', bonusLabel: '+2 Minor Pots & +1 Vigor' },
+ { id: 'ps_iron', name: 'Smelter Ore Caravan', diff: 'Hard', reqLvl: 18, treasureChance: 0.34, reqMembers: 2, durSec: 900, baseGold: 210, baseXp: 340, desc: 'Haul raw iron ingots across the ridge.', bonusLabel: '+2 Greater Pots & +1 Mana Vial' },
+ { id: 'ps_herbs', name: 'Moonleaf Foraging', diff: 'Easy', reqLvl: 3, treasureChance: 0.08, reqMembers: 1, durSec: 180, baseGold: 48, baseXp: 75, desc: 'Gather apothecary herbs along the river.', bonusLabel: '+2 Mana Vials & +1 Bread' }
+];
+const PASSIVE_SCOUT_POOL = [
+ { id: 'psc_pass', name: 'Mountain Pass Recon', diff: 'Medium', reqLvl: 15, treasureChance: 0.24, reqMembers: 1, durSec: 1800, baseGold: 300, baseXp: 520, desc: 'Map safe trade detours through the high pass.', bonusLabel: '+2 Vigor & +1 Greater Pot' },
+ { id: 'psc_border', name: 'Frontier Watchtower', diff: 'Hard', reqLvl: 30, treasureChance: 0.42, reqMembers: 2, durSec: 3600, baseGold: 620, baseXp: 1120, desc: 'Observe rival mercenary movements for an hour.', bonusLabel: '+2 Greater Pots & +2 Tonics' },
+ { id: 'psc_court', name: 'Royal Court Spycraft', diff: 'Master', reqLvl: 50, treasureChance: 0.62, reqMembers: 2, durSec: 7200, baseGold: 1250, baseXp: 2300, desc: 'Gather guild charter intelligence in the capital.', bonusLabel: '+1 Superior Elixir & Spell Tome' }
+];
+const PASSIVE_TRADE_POOL = [
+ { id: 'pt_spice', name: 'Southern Spice Escort', diff: 'Master', reqLvl: 65, treasureChance: 0.72, reqMembers: 2, durSec: 14400, baseGold: 2450, baseXp: 4600, desc: 'Escort a saffron merchant fleet across the straits.', bonusLabel: '+2 Superior Elixirs & +2 Arcane' },
+ { id: 'pt_grand', name: 'Grand Imperial Charter', diff: 'Grandmaster', reqLvl: 85, treasureChance: 0.92, reqMembers: 3, durSec: 28800, baseGold: 5100, baseXp: 9800, desc: 'An 8-hour continental trade charter with supplies.', bonusLabel: '+2 Vitality Elixirs & Spell Tome' },
+ { id: 'pt_relic', name: 'Relic Courier Run', diff: 'Hard', reqLvl: 45, treasureChance: 0.55, reqMembers: 1, durSec: 10800, baseGold: 1750, baseXp: 3200, desc: 'Carry sealed archive scrolls to Frostwatch.', bonusLabel: '+1 Superior Elixir & +1 Vigor' }
+];
+function pickRandomSubset(arr, count) {
+ const copy = arr.slice();
+ for (let i = copy.length - 1; i > 0; i--) {
+ const j = Math.floor(Math.random() * (i + 1));
+ [copy[i], copy[j]] = [copy[j], copy[i]];
+ }
+ return copy.slice(0, Math.min(count, copy.length));
+}
+function ensurePassivePool() {
+ const now = Date.now();
+ if (!state.passivePool || !state.passivePoolResetAt || now >= state.passivePoolResetAt) {
+ state.passivePool = {
+ supply: pickRandomSubset(PASSIVE_SUPPLY_POOL, 3),
+ scouting: pickRandomSubset(PASSIVE_SCOUT_POOL, 3),
+ trade: pickRandomSubset(PASSIVE_TRADE_POOL, 2)
+ };
+ state.passivePoolResetAt = now + PASSIVE_INTERVAL_MS;
+ }
+}
+function findPassiveQuestDef(qid) {
+ ensurePassivePool();
+ for (const cat of ['supply', 'scouting', 'trade']) {
+ const list = (state.passivePool && state.passivePool[cat]) || PASSIVE_QUESTS[cat] || [];
+ const found = list.find(q => q.id === qid);
  if (found) return { quest: found, cat };
  }
  return null;
@@ -1645,7 +1923,13 @@ function getMaxClanMembers() {
  }
  }
 
- function getBusinessRate() {
+ const BUSINESS_UNLOCK_LEVELS = [1, 4, 9, 15, 21, 27, 33, 39, 45, 50];
+function getBusinessUnlockLevel(bizId) {
+ const idx = BUSINESSES.findIndex(b => b.id === bizId);
+ if (idx < 0) return 1;
+ return BUSINESS_UNLOCK_LEVELS[idx] ?? Math.min(50, 1 + Math.floor((idx / Math.max(1, BUSINESSES.length - 1)) * 49));
+}
+function getBusinessRate() {
  let total = 0;
  const gScale = 1 + (xpProgress(state.clanXp).lvl - 1) * 0.015;
  for (const b of BUSINESSES) {
@@ -1735,7 +2019,7 @@ function getMaxClanMembers() {
  roundTimerId = null;
  }
  if (!state.afkRunning || state.outOfSupplies || state.activeTab !== 'combat') return;
- const mult = state.combatSpeed === 2 ? 0.5 : 1;
+ const mult = 1;
  roundTimerId = setTimeout(() => {
  roundTimerId = null;
  runCombatRound(combatEpoch);
@@ -1762,7 +2046,7 @@ function getMaxClanMembers() {
  const skillKey = f.spec === 'Magic' ? 'magic' : f.spec === 'Ranged' ? 'ranged' : f.spec === 'Defense' ? 'defense' : 'melee';
  grantSkillXp(f, skillKey, 12);
 
- const dmg = Math.max(4, Math.floor((f.atk + fLvl * 3 + g.atk) * chosen.mult * (0.9 + Math.random() * 0.25)));
+ const dmg = Math.max(3, Math.floor((f.atk * 0.65 + fLvl * 2.2 + g.atk) * chosen.mult * (0.85 + Math.random() * 0.25)));
  state.monsterHp -= dmg;
  animState.proj = { icon: chosen.icon, at: Date.now() };
  animState.monsterFloat = { text: `${chosen.icon} -${dmg}`, cls: '', at: Date.now() };
@@ -1779,7 +2063,7 @@ function getMaxClanMembers() {
  const mpPct = ((f.currentMagic ?? mMp) / mMp) * 100;
 
  if ((state.hpPotCd || 0) === 0 && hpPct <= state.autoPotionPct && totalPotions('hp') > 0) {
- const hp = consumeHighest(POTION_CATALOG, state.potionInv, 'hp');
+ const hp = consumeSupplyWithFallback('hp');
  if (hp) {
  f.currentHp = Math.min(mHp, (f.currentHp ?? mHp) + hp.heal);
  state.hpPotCd = 4; state.bonusActionUsed = true;
@@ -1789,7 +2073,7 @@ function getMaxClanMembers() {
  }
  }
  if ((state.foodCd || 0) === 0 && hpPct <= state.autoFoodPct && totalFood() > 0) {
- const fd = consumeHighest(FOOD_CATALOG, state.foodInv);
+ const fd = consumeSupplyWithFallback('food');
  if (fd) {
  f.currentHp = Math.min(mHp, (f.currentHp ?? mHp) + fd.heal);
  state.foodCd = 3; state.bonusActionUsed = true;
@@ -1799,7 +2083,7 @@ function getMaxClanMembers() {
  }
  }
  if ((state.enPotCd || 0) === 0 && enPct <= state.autoEnPct && totalPotions('en') > 0) {
- const ep = consumeHighest(POTION_CATALOG, state.potionInv, 'en');
+ const ep = consumeSupplyWithFallback('en');
  if (ep) {
  f.currentEnergy = Math.min(mEn, (f.currentEnergy ?? mEn) + ep.heal);
  state.enPotCd = 4; state.bonusActionUsed = true;
@@ -1809,7 +2093,7 @@ function getMaxClanMembers() {
  }
  }
  if ((state.mpPotCd || 0) === 0 && mpPct <= state.autoMpPct && totalPotions('mp') > 0) {
- const mp = consumeHighest(POTION_CATALOG, state.potionInv, 'mp');
+ const mp = consumeSupplyWithFallback('mp');
  if (mp) {
  f.currentMagic = Math.min(mMp, (f.currentMagic ?? mMp) + mp.heal);
  state.mpPotCd = 4; state.bonusActionUsed = true;
@@ -1823,8 +2107,7 @@ function getMaxClanMembers() {
  const mHp = getMemberMaxHp(target);
  const g = getMemberGearTotals(target);
  const sk = ensureMemberSkills(target);
- const blockChance = Math.min(0.32, 0.06 + sk.defense * 0.008 + (target.spec === 'Defense' ? 0.12 : 0));
- const dodgeChance = Math.min(0.24, 0.04 + (target.spec === 'Ranged' ? 0.09 : 0.03));
+ const blockChance = Math.min(0.22, 0.02 + sk.defense * 0.004 + (target.spec === 'Defense' ? 0.07 : 0)); const dodgeChance = Math.min(0.16, 0.02 + (target.spec === 'Ranged' ? 0.05 : 0.01));
  const roll = Math.random();
 
  if (roll < blockChance) {
@@ -1838,8 +2121,7 @@ function getMaxClanMembers() {
  pushLog(`${target.name} dodged ${mon.name}'s attack!`);
  return 'dodge';
  }
- const minFloor = Math.max(4, Math.floor(mon.atk * 0.22));
- const rawDmg = Math.max(minFloor, Math.floor(mon.atk * (0.85 + Math.random() * 0.3) - (sk.defense + g.def) * 0.35));
+ const minFloor = Math.max(6, Math.floor(mon.atk * 0.65)); const rawDmg = Math.max(minFloor, Math.floor(mon.atk * (1.05 + Math.random() * 0.35) - (sk.defense + g.def) * 0.18));
  target.currentHp = Math.max(0, (target.currentHp ?? mHp) - rawDmg);
  animState.heroFloat = { text: `-${rawDmg}`, cls: '', at: Date.now() };
  grantSkillXp(target, 'defense', 10);
@@ -1902,8 +2184,7 @@ function getMaxClanMembers() {
  state.clanXp += Math.floor(xpGain * 0.55);
  fighters.forEach(ff => {
  ff.xp += Math.floor(xpGain / fighters.length);
- ff.currentEnergy = getMemberMaxEn(ff);
- ff.currentMagic = getMemberMaxMp(ff);
+ ff.currentEnergy = Math.min(getMemberMaxEn(ff), (ff.currentEnergy ?? getMemberMaxEn(ff)) + getMemberMaxEn(ff) * 0.35); ff.currentMagic = Math.min(getMemberMaxMp(ff), (ff.currentMagic ?? getMemberMaxMp(ff)) + getMemberMaxMp(ff) * 0.35);
  grantSkillXp(ff, ff.spec === 'Magic' ? 'magic' : ff.spec === 'Ranged' ? 'ranged' : 'melee', 28);
  grantSkillXp(ff, 'defense', 16);
  });
@@ -1941,7 +2222,7 @@ function getMaxClanMembers() {
  // Explicit 0.5s (500ms at 1x, 250ms at 2x) inter-turn pause before enemy acts
  state.interTurnPause = true;
  render();
- const interTurnMs = state.combatSpeed === 2 ? 250 : 500;
+ const interTurnMs = 500;
  if (!(await waitMs(interTurnMs, epoch))) {
  state.interTurnPause = false;
  return;
@@ -2057,20 +2338,69 @@ function getMaxClanMembers() {
  function renderHeroSvg(m) {
  const lvl = levelFromXp(m.xp);
  const spec = m.spec || 'Melee';
+ const eq = (m && m.equipped) || {};
+ const hasWeapon = !!eq.mainHand;
+ const hasShield = !!eq.offhand;
+ const hasHelm = !!eq.helm;
+ const hasChest = !!eq.chest;
+ const hasLegs = !!eq.legs;
+ const hasBoots = !!eq.boots;
+ const hasGloves = !!eq.gloves;
+ const hasAcc = !!(eq.necklace || eq.ring);
+
+ const chestGear = hasChest ? GEAR_CATALOG.find(x => x.id === eq.chest) : null;
+ const weaponGear = hasWeapon ? GEAR_CATALOG.find(x => x.id === eq.mainHand) : null;
+ const shieldGear = hasShield ? GEAR_CATALOG.find(x => x.id === eq.offhand) : null;
+ const tunicFill = chestGear ? (chestGear.color || '#8b97a8') : '#5a4332';
+ const tunicStroke = hasChest ? '#e5c675' : '#3a291f';
+ const legFill = hasLegs ? '#5b6675' : '#3d2c1f';
+ const bootFill = hasBoots ? '#c9a44c' : '#2b1e15';
+ const gloveFill = hasGloves ? '#c9a44c' : '#d6b088';
+
+ let weaponSvg = '';
  if (spec === 'Magic') {
- return `<svg width="88" height="88" viewBox="0 0 100 100">
+ weaponSvg = hasWeapon
+ ? `<line x1="75" y1="84" x2="79" y2="18" stroke="#c9a44c" stroke-width="4.2" stroke-linecap="round"/><circle cx="79" cy="16" r="7.5" fill="#4ea8de" stroke="#e5c675" stroke-width="2"/><circle cx="79" cy="16" r="3" fill="#e6f7ff"/>`
+ : `<line x1="76" y1="84" x2="78" y2="32" stroke="#6b4a2b" stroke-width="3" stroke-linecap="round"/><circle cx="78" cy="30" r="4" fill="#7aa8c7"/>`;
+ } else if (spec === 'Ranged') {
+ weaponSvg = hasWeapon
+ ? `<path d="M68 18 Q90 50 68 82" fill="none" stroke="#c9a44c" stroke-width="4.2" stroke-linecap="round"/><line x1="68" y1="19" x2="68" y2="81" stroke="#f0e4cc" stroke-width="1.5"/><line x1="56" y1="50" x2="88" y2="50" stroke="#e5c675" stroke-width="2.2"/>`
+ : `<path d="M70 28 Q84 50 70 72" fill="none" stroke="#6b4a2b" stroke-width="3" stroke-linecap="round"/><line x1="70" y1="29" x2="70" y2="71" stroke="#d8cbb8" stroke-width="1.2"/>`;
+ } else {
+ weaponSvg = hasWeapon
+ ? `<rect x="75" y="10" width="6" height="46" rx="2" fill="#e2e8f0" stroke="#c9a44c" stroke-width="1.5"/><polygon points="75,10 78,2 81,10" fill="#fff6dc"/><rect x="68" y="54" width="20" height="5" rx="2" fill="#c9a44c"/><rect x="76" y="59" width="4" height="12" fill="#5a3b22"/>`
+ : `<line x1="77" y1="72" x2="77" y2="26" stroke="#b8a488" stroke-width="3.2" stroke-linecap="round"/><line x1="71" y1="56" x2="83" y2="56" stroke="#6b4a2b" stroke-width="3"/>`;
+ }
+
+ const shieldSvg = hasShield
+ ? `<path d="M12 38 H34 V62 C34 74 23 82 23 82 C23 82 12 74 12 62 Z" fill="${(shieldGear && shieldGear.color) || '#8b5a2b'}" stroke="#e5c675" stroke-width="2.6"/><path d="M23 43 V74 M15 58 H31" stroke="#e5c675" stroke-width="2"/>`
+ : '';
+
+ const helmSvg = hasHelm
+ ? `<path d="M35 26 Q50 7 65 26 Z" fill="#9aa5b4" stroke="#e5c675" stroke-width="2.2"/><path d="M39 26 H61 V31 H39 Z" fill="#c9a44c"/>`
+ : `<path d="M38 25 Q50 15 62 25" fill="none" stroke="#4a311e" stroke-width="3.5" stroke-linecap="round"/>`;
+
+ const accSvg = hasAcc
+ ? `<circle cx="50" cy="43" r="4" fill="#e5c675" stroke="#1b1410" stroke-width="1.2"/>`
+ : '';
+
+ return `<svg width="92" height="92" viewBox="0 0 100 100" aria-label="${escapeHtml(m.name)} sprite">
  <ellipse cx="50" cy="89" rx="28" ry="6" fill="rgba(0,0,0,0.45)"/>
- <path d="M32 82 L38 42 H62 L68 82 Z" fill="#4b2a75" stroke="#c9a44c" stroke-width="2.2" stroke-linejoin="round"/>
- <path d="M46 42 H54 L56 82 H44 Z" fill="#2d1747"/>
- <rect x="37" y="56" width="26" height="5" rx="2" fill="#c9a44c"/>
- <circle cx="50" cy="31" r="11" fill="#e6c49a" stroke="#1b1410" stroke-width="2"/>
- <path d="M28 26 L50 4 L72 26 Q50 30 28 26 Z" fill="#5b2d8e" stroke="#c9a44c" stroke-width="2" stroke-linejoin="round"/>
- <line x1="74" y1="84" x2="78" y2="20" stroke="#7a5230" stroke-width="4" stroke-linecap="round"/>
- <circle cx="78" cy="18" r="7" fill="#4ea8de" stroke="#e5c675" stroke-width="2"/>
- <circle cx="78" cy="18" r="3" fill="#e6f7ff"/>
+ <rect x="37" y="68" width="10" height="14" rx="2" fill="${legFill}" stroke="#1b1410" stroke-width="1.6"/>
+ <rect x="53" y="68" width="10" height="14" rx="2" fill="${legFill}" stroke="#1b1410" stroke-width="1.6"/>
+ <rect x="36" y="78" width="12" height="6" rx="2" fill="${bootFill}"/>
+ <rect x="52" y="78" width="12" height="6" rx="2" fill="${bootFill}"/>
+ <path d="M34 41 H66 L63 70 H37 Z" fill="${tunicFill}" stroke="${tunicStroke}" stroke-width="2.2"/>
+ ${accSvg}
+ <circle cx="31" cy="54" r="5" fill="${gloveFill}" stroke="#1b1410" stroke-width="1.4"/>
+ <circle cx="69" cy="54" r="5" fill="${gloveFill}" stroke="#1b1410" stroke-width="1.4"/>
+ <circle cx="50" cy="29" r="10.5" fill="#e6c49a" stroke="#1b1410" stroke-width="2"/>
+ ${helmSvg}
+ ${shieldSvg}
+ ${weaponSvg}
  <text x="50" y="97" text-anchor="middle" fill="#e5c675" font-size="9.5" font-weight="bold">Lv.${lvl}</text>
  </svg>`;
- }
+}
  if (spec === 'Ranged') {
  return `<svg width="88" height="88" viewBox="0 0 100 100">
  <ellipse cx="50" cy="89" rx="28" ry="6" fill="rgba(0,0,0,0.45)"/>
@@ -2129,13 +2459,20 @@ function getMaxClanMembers() {
  if (m.id === 'goblin' || m.id === 'orc') {
  const big = m.id === 'orc';
  return `<svg width="104" height="104" viewBox="0 0 100 100">
- <ellipse cx="50" cy="89" rx="${big?34:26}" ry="7" fill="rgba(0,0,0,0.48)"/>
- <path d="M${big?24:30} 42 L${big?76:70} 42 L${big?72:66} 80 L${big?28:34} 80 Z" fill="#4a311e" stroke="#1b1410" stroke-width="2.5"/>
- <ellipse cx="50" cy="36" rx="${big?22:18}" ry="${big?19:16}" fill="${m.color}" stroke="#1b1410" stroke-width="2.5"/>
- <path d="M28 32 L10 22 L32 42 Z M72 32 L90 22 L68 42 Z" fill="${m.color}" stroke="#1b1410" stroke-width="2"/>
- <circle cx="42" cy="34" r="4.5" fill="#e5c675"/><circle cx="58" cy="34" r="4.5" fill="#e5c675"/>
- <path d="M38 46 L44 42 L50 46 L56 42 L62 46" fill="none" stroke="#f7f3e8" stroke-width="2.5"/>
- <path d="M18 76 L26 26 L36 30 L28 76 Z" fill="#8b97a8" stroke="#1b1410" stroke-width="2"/>
+ <ellipse cx="50" cy="90" rx="${big?34:27}" ry="6.5" fill="rgba(0,0,0,0.5)"/>
+ <rect x="37" y="68" width="9" height="16" rx="2.5" fill="${m.color}" stroke="#1b1410" stroke-width="1.8"/>
+ <rect x="54" y="68" width="9" height="16" rx="2.5" fill="${m.color}" stroke="#1b1410" stroke-width="1.8"/>
+ <path d="M35 80 H48 V85 H35 Z M52 80 H65 V85 H52 Z" fill="#3a2515"/>
+ <path d="M${big?25:31} 45 L${big?75:69} 45 L${big?71:65} 72 L${big?29:35} 72 Z" fill="#4a311e" stroke="#1b1410" stroke-width="2.2"/>
+ <path d="M32 54 L18 62 L22 68 L36 60 Z" fill="${m.color}" stroke="#1b1410" stroke-width="1.8"/>
+ <path d="M68 54 L82 62 L78 68 L64 60 Z" fill="${m.color}" stroke="#1b1410" stroke-width="1.8"/>
+ <ellipse cx="50" cy="34" rx="${big?21:17}" ry="${big?17:14.5}" fill="${m.color}" stroke="#1b1410" stroke-width="2.4"/>
+ <path d="M33 31 L11 21 L31 40 Z M67 31 L89 21 L69 40 Z" fill="${m.color}" stroke="#1b1410" stroke-width="2"/>
+ <circle cx="43" cy="33" r="4" fill="#e5c675"/><circle cx="57" cy="33" r="4" fill="#e5c675"/>
+ <circle cx="43" cy="33" r="1.6" fill="#1b1410"/><circle cx="57" cy="33" r="1.6" fill="#1b1410"/>
+ <path d="M39 43 L44 39 L50 43 L56 39 L61 43" fill="none" stroke="#f7f3e8" stroke-width="2.2"/>
+ <path d="M16 78 L9 42 L19 38 L25 76 Z" fill="#6b4226" stroke="#1b1410" stroke-width="2"/>
+ <circle cx="14" cy="38" r="7" fill="#52301a" stroke="#1b1410" stroke-width="1.8"/>
  </svg>`;
  }
  if (m.id === 'skeleton') {
@@ -2329,12 +2666,12 @@ function getMaxClanMembers() {
  }
 
  function stepSimulation(dtSec) {
- ensureDailyQuests();
+ ensureDailyQuests(); ensurePassivePool();
  const rate = getBusinessRate();
  const cap = getVaultCap();
  if (rate > 0 && state.vault < cap) state.vault = Math.min(cap, state.vault + rate * dtSec);
 
- const trainXpRate = state.upgrades.trainingOwned ? 9 : 5;
+ const trainBoost = state.upgrades.trainingOwned ? 1.25 : 1.0;
  for (const m of state.members) {
  const mEn = getMemberMaxEn(m), mMp = getMemberMaxMp(m), mHp = getMemberMaxHp(m);
  if (m.role !== 'combat') {
@@ -2351,7 +2688,8 @@ function getMaxClanMembers() {
  } else if (m.role !== 'combat') {
  m.currentHp = Math.min(mHp, (m.currentHp ?? mHp) + 3.5 * dtSec);
  }
- if (m.role === 'training' && !m.injured) m.xp += trainXpRate * dtSec;
+ if (m.role === 'training' && !m.injured) m.xp += getMemberTrainingXpPerSec(m) * trainBoost * dtSec;
+ }
  }
 
  const nowMs = Date.now();
@@ -2498,8 +2836,7 @@ function getMaxClanMembers() {
  .filter(x => x.g && x.g.slot === selectedSlot && canEquip(x.g, member));
  picker = `<div class="settings-section" style="margin-top:8px;">
  <div class="row-between"><strong>${SLOT_LABELS[selectedSlot]} (${member.spec})</strong>
- ${eq[selectedSlot] ? `<button type="button" class="btn-xs" data-unequip-slot="${selectedSlot}" data-member-id="${member.id}" data-slot-ctx="${ctx}">Unequip</button>` : ''}
- </div>
+ ${eq[selectedSlot] ? `<button type="button" class="btn-xs" data-unequip-slot="${selectedSlot}" data-member-id="${member.id}" data-slot-ctx="${ctx}">Unequip</button></div>
  <div class="btn-row">${compat.length ? compat.map(x => `<button type="button" class="btn-gold btn-xs" data-equip-idx="${x.idx}" data-member-id="${member.id}" data-slot-ctx="${ctx}">Equip ${x.g.name}</button>`).join('') : '<span class="muted">No compatible items in Inventory.</span>'}</div>
  </div>`;
  }
@@ -2522,7 +2859,7 @@ function getMaxClanMembers() {
  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
  ${renderHeroSvg(m)}
  <div style="flex:1;min-width:200px;">
- <div class="muted">XP: ${Math.floor(m.xp).toLocaleString()} (${p.pct.toFixed(1)}%)</div>
+ <div class="muted">XP: ${Math.floor(m.xp).toLocaleString()} (${p.pct.toFixed(1)}%)${m.role === 'training' && !m.injured ? ` • <strong style="color:var(--gold-bright);">Training: +${Math.round(getMemberTrainingXpPerSec(m) * (state.upgrades.trainingOwned ? 1.25 : 1.0) * 3600).toLocaleString()} XP/hr</strong>` : ''}</div>
  <div class="bar-wrap slim"><div class="fill-xp" style="width:${p.pct}%"></div></div>
  <div class="res-label"><span>Health</span><span>${Math.floor(m.currentHp??mHp)}/${mHp}</span></div>
  <div class="bar-wrap slim"><div class="fill-hp" style="width:${((m.currentHp??mHp)/mHp)*100}%"></div></div>
@@ -2674,9 +3011,7 @@ function getMaxClanMembers() {
  <strong style="color:var(--gold-bright);margin-left:6px;">Slay ${aq.target} ${aq.monsterName}s: ${aq.progress}/${aq.target}</strong>
  </div>
  <div class="btn-row">
- ${state.monsterId !== aq.monsterId ? `<button type="button" class="btn-purple btn-xs" data-target-monster="${aq.monsterId}">Target Quest Monster</button>` : ''}
- ${aq.progress >= aq.target ? `<button type="button" class="btn-gold btn-xs" data-claim-daily="${aq.id}">Claim Reward</button>` : ''}
- </div>
+ ${state.monsterId !== aq.monsterId ? `<button type="button" class="btn-purple btn-xs" data-target-monster="${aq.monsterId}">Target Quest Monster</button>` : ''}${aq.progress >= aq.target ? `<button type="button" class="btn-gold btn-xs" data-claim-daily="${aq.id}">Claim Reward</button>` : ''}</div>
  </div>
  <div class="bar-wrap slim"><div class="fill-xp" style="width:${pct}%"></div></div>
  <div class="muted" style="font-size:11px;">Reward: <strong>+${aq.rewardGold.toLocaleString()}g</strong> • <strong>+${aq.rewardXp.toLocaleString()} Guild XP</strong></div>
@@ -2689,22 +3024,18 @@ function getMaxClanMembers() {
  <div class="card-header">
  <button type="button" data-action="toggle-gear">${state.gearOpen?'▲':'▼'} Gear Dropdown (${selected.name} • ${selected.spec})</button>
  <div class="btn-row">
- <span class="badge">Slots: ${fighters.length}/${maxSlots}</span>
- <button type="button" class="btn-sm ${state.combatSpeed===2?'btn-purple':''}" data-action="toggle-speed">${state.combatSpeed===2?'2x Speed':'1x Speed'}</button>
  <button type="button" class="btn-gold" data-action="toggle-afk">${state.afkRunning?'Pause AFK':'Resume AFK'}</button>
  </div>
  </div>
  ${state.gearOpen ? renderGearSlots(selected, state.combatSlotPicker, 'combat') : ''}
- ${state.outOfSupplies ? `<div class="oos-banner"><span><strong>Out of supplies!</strong> Battler stopped at 0 HP.</span><div class="btn-row"><button type="button" class="btn-gold btn-sm" data-buy-food="hearth_bread" data-qty="5">Buy 5 Bread</button><button type="button" class="btn-gold btn-sm" data-buy-pot="minor_pot" data-qty="2">Buy 2 Potions</button></div></div>` : ''}
+ ${state.outOfSupplies ? `<div class="oos-banner"><span><strong>Out of supplies!</strong> Battler stopped at 0 HP.</span><div class="btn-row"><button type="button" class="btn-gold btn-sm" data-buy-food="hearth_bread" data-qty="5">Buy 5 Bread</button><button type="button" class="btn-gold btn-sm" data-buy-pot="minor_pot" data-qty="2">Buy 2 Potions</button></div></div>
  <div class="supplies-bar">
- <span>Food (${totalFood()}) &le; <select id="autoFoodSel">${[40,65,80].map(p=>`<option value="${p}" ${state.autoFoodPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.foodCd||0)>0||totalFood()===0?'disabled':''} data-use-supply="food">Eat</button> ${state.foodCd>0?`<span class="badge injured">CD: ${state.foodCd}</span>`:''}</span>
- <span>HP Pot (${totalPotions('hp')}) &le; <select id="autoPotSel">${[20,30,50].map(p=>`<option value="${p}" ${state.autoPotionPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.hpPotCd||0)>0||totalPotions('hp')===0?'disabled':''} data-use-supply="hp">Use</button> ${state.hpPotCd>0?`<span class="badge injured">CD: ${state.hpPotCd}</span>`:''}</span>
- <span>EN Pot (${totalPotions('en')}) &le; <select id="autoEnSel">${[15,25,40].map(p=>`<option value="${p}" ${state.autoEnPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.enPotCd||0)>0||totalPotions('en')===0?'disabled':''} data-use-supply="en">Use</button> ${state.enPotCd>0?`<span class="badge injured">CD: ${state.enPotCd}</span>`:''}</span>
- <span>MP Pot (${totalPotions('mp')}) &le; <select id="autoMpSel">${[15,25,40].map(p=>`<option value="${p}" ${state.autoMpPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.mpPotCd||0)>0||totalPotions('mp')===0?'disabled':''} data-use-supply="mp">Use</button> ${state.mpPotCd>0?`<span class="badge injured">CD: ${state.mpPotCd}</span>`:''}</span>
+ <div class="supply-cell" data-open-supply="food"><span class="supply-meta"><span class="badge">Food</span><span>${totalFood()}</span></span><span class="supply-controls">&le; <select id="autoFoodSel">${[40,65,80].map(p=>`<option value="${p}" ${state.autoFoodPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.foodCd||0)>0||totalFood()===0?'disabled':''} data-use-supply="food">Eat</button>${state.foodCd>0?`<span class="badge injured">CD: ${state.foodCd}</span>`:''}</span></div>
+ <div class="supply-cell" data-open-supply="hp"><span class="supply-meta"><span class="badge hp-pot">${renderHpPotionSvg(14)} HP Pot</span><span>${totalPotions('hp')}</span></span><span class="supply-controls">&le; <select id="autoPotSel">${[20,30,50].map(p=>`<option value="${p}" ${state.autoPotionPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.hpPotCd||0)>0||totalPotions('hp')===0?'disabled':''} data-use-supply="hp">Use</button>${state.hpPotCd>0?`<span class="badge injured">CD: ${state.hpPotCd}</span>`:''}</span></div>
+ <div class="supply-cell" data-open-supply="en"><span class="supply-meta"><span class="badge">⚡ EN Pot</span><span>${totalPotions('en')}</span></span><span class="supply-controls">&le; <select id="autoEnSel">${[15,25,40].map(p=>`<option value="${p}" ${state.autoEnPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.enPotCd||0)>0||totalPotions('en')===0?'disabled':''} data-use-supply="en">Use</button>${state.enPotCd>0?`<span class="badge injured">CD: ${state.enPotCd}</span>`:''}</span></div>
+ <div class="supply-cell" data-open-supply="mp"><span class="supply-meta"><span class="badge">💧 MP Pot</span><span>${totalPotions('mp')}</span></span><span class="supply-controls">&le; <select id="autoMpSel">${[15,25,40].map(p=>`<option value="${p}" ${state.autoMpPct===p?'selected':''}>${p}%</option>`).join('')}</select> <button type="button" class="btn-xs" ${(state.mpPotCd||0)>0||totalPotions('mp')===0?'disabled':''} data-use-supply="mp">Use</button>${state.mpPotCd>0?`<span class="badge injured">CD: ${state.mpPotCd}</span>`:''}</span></div></span>
  </div>
  <div class="arena">
- ` : ''}
- </div>
  <div class="combat-party-grid">${fighters.map((f, fIdx) => {
  const mHp = getMemberMaxHp(f), mEn = getMemberMaxEn(f), mMp = getMemberMaxMp(f);
  const fLvl = levelFromXp(f.xp);
@@ -2716,8 +3047,7 @@ function getMaxClanMembers() {
  
  <div class="sprite-box ${hAnim}" data-hero-sprite="${f.id}">
  ${renderHeroSvg(f)}
- ${f.injured ? `<div class="injured-cross-badge">+</div>` : ''}
- </div>
+ ${f.injured ? `<div class="injured-cross-badge">+</div>` : ''}</div>
  <div><strong>${f.name}</strong> <span class="badge synergy">${f.spec}</span></div>
  <div class="res-label"><span>HP</span><span>${Math.floor(f.currentHp??mHp)}/${mHp}</span></div>
  <div class="bar-wrap"><div class="fill-hp" style="width:${((f.currentHp??mHp)/mHp)*100}%"></div></div>
@@ -2743,6 +3073,8 @@ function getMaxClanMembers() {
  ${state.settings.floatingNumbers && animState.monsterFloat.text && (Date.now()-animState.monsterFloat.at)<420 ? (function(){ const _t=`<div class="float-dmg ${animState.monsterFloat.cls}">${animState.monsterFloat.text}</div>`; animState.monsterFloat.text=''; return _t; })() : ''}
  ${state.settings.floatingNumbers && animState.heroFloat.text && (Date.now()-animState.heroFloat.at)<420 ? (function(){ const _t=`<div class="float-dmg hero-side ${animState.heroFloat.cls}">${animState.heroFloat.text}</div>`; animState.heroFloat.text=''; return _t; })() : ''}
  ${state.settings.floatingNumbers && animState.restoreFloat.text && (Date.now()-animState.restoreFloat.at)<420 ? (function(){ const _t=`<div class="float-dmg is-restore">${animState.restoreFloat.text}</div>`; animState.restoreFloat.text=''; return _t; })() : ''}
+ </div>
+ 
  </div>
  <div class="monster-dropdown">
  <button type="button" class="monster-dd-header" data-action="toggle-monster-dd">
@@ -2778,8 +3110,7 @@ function getMaxClanMembers() {
  </div>
  </div>
  `).join('')}
- </div>` : ''}
- </div>
+ </div></div>
  <div class="log-box">${state.log.map(l=>`<div>• ${l}</div>`).join('')}</div>
  </div>`;
  }
@@ -2794,7 +3125,7 @@ function getMaxClanMembers() {
  return `<div class="card">
  <button type="button" class="accordion-header" data-acc="rosterOpen" data-key="members">
  <span>${membersOpen?'▼':'▶'} Clan Roster (${state.members.length} / ${maxSlots} Slots)</span>
- <span class="accordion-badge">Max 40 @ High Clan Lv.</span>
+ <span class="accordion-badge">Training: ${state.members.filter(x=>x.role==='training').length}/${getMaxTrainingSlots()} • Max 40 @ High Clan Lv.</span>
  </button>
  ${membersOpen ? `<div class="accordion-body">
  <div class="row-between" style="margin-bottom:8px;">
@@ -2805,14 +3136,18 @@ function getMaxClanMembers() {
  const mHp = getMemberMaxHp(m);
  const hpPct = Math.min(100, Math.max(0, ((m.currentHp ?? mHp) / mHp) * 100));
  return `<div class="item-card clickable" data-open-member="${m.id}">
- <div class="row-between"><strong>${m.name}</strong><span class="muted">Lv. ${levelFromXp(m.xp)}/${MAX_LEVEL}</span></div>
+ <div class="row-between" style="align-items:flex-start;">
+ <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+ <div style="width:52px;height:52px;border-radius:9px;background:var(--bg-deep);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">${renderHeroSvg(m).replace('width="92" height="92"', 'width="50" height="50"')}</div>
+ <div style="min-width:0;"><strong>${m.name}</strong><div class="muted" style="font-size:11px;">Lv. ${levelFromXp(m.xp)}/${MAX_LEVEL}</div></div>
+ </div>
+ </div>
  <div class="row-between"><span class="badge">${m.spec}</span><span class="badge synergy">${m.synergy}</span>${m.injured ? `<span class="badge injured">Injured</span>` : `<span class="badge ${m.role==='idle'?'idle':''}">${m.role}</span>`}</div>
- ${m.injured ? `<div class="muted" style="font-size:10px;color:#ff9c94;">Recovering (${Math.floor(hpPct)}% / 50% needed)</div><div class="bar-wrap slim"><div class="fill-hp" style="width:${hpPct}%"></div></div>` : ''}
+ ${m.injured ? `<div class="muted" style="font-size:10px;color:#ff9c94;">Recovering (${Math.floor(hpPct)}% / 50% needed)</div><div class="bar-wrap slim"><div class="fill-hp" style="width:${hpPct}%"></div></div>
  <div class="btn-row">${['combat','training','quest','business','idle'].map(r => `<button type="button" class="btn-xs ${m.role===r?'btn-gold':''}" ${m.injured && r!=='idle'?'disabled':''} data-set-role="${r}" data-member-id="${m.id}">${r[0].toUpperCase()+r.slice(1)}</button>`).join('')}</div>
  </div>`;
  }).join('')}</div>
- </div>` : ''}
- </div>
+ </div></div>
  <div class="card">
  <button type="button" class="accordion-header" data-acc="rosterOpen" data-key="recruits">
  <span>${recruitsOpen?'▼':'▶'} Recruitment Board (3 Members / 15m)</span>
@@ -2828,8 +3163,7 @@ function getMaxClanMembers() {
  <span class="muted">${r.synergy} • Biz +${Math.round(r.bizBoost*100)}%</span>
  <button type="button" class="btn-gold btn-sm" ${state.gold<r.cost || atCap?'disabled':''} data-hire-idx="${i}">${atCap?'Roster Full':'Hire'}</button>
  </div>`).join('')}</div>
- </div>` : ''}
- </div>`;
+ </div></div>`;
  }
 
  function renderQuests() {
@@ -2860,7 +3194,7 @@ function getMaxClanMembers() {
  </div>
  <div class="card">
  <div class="card-header">
- <span class="card-title">Daily Active Quests (1 Active at a Time)</span>
+ <span class="card-title">Daily Active Quests (Main Combat Fighter Only • High Rewards)</span>
  <span class="badge purple">${state.dailyDate}</span>
  </div>
  <div class="grid-2">${state.dailyQuests.map(q => {
@@ -2885,9 +3219,12 @@ function getMaxClanMembers() {
  }).join('')}</div>
  </div>`;
 
+ ensurePassivePool();
  const maxPassive = getMaxPassiveSlots();
  const nextLv = getNextPassiveSlotLevel();
- const idleEligible = state.members.filter(m => m.role === 'idle' && !m.injured);
+ const busyQuestMemberIds = new Set(state.passiveRuns.flatMap(r => r.memberIds || []));
+ const questAssignedEligible = state.members.filter(m => m.role === 'quest' && !m.injured && !busyQuestMemberIds.has(m.id));
+ const pResetLeft = Math.max(0, Math.ceil(((state.passivePoolResetAt || 0) - now) / 1000));
 
  const ongoingHtml = state.passiveRuns.length ? `
  <div class="card">
@@ -2916,17 +3253,19 @@ function getMaxClanMembers() {
  ${state.passiveQuestOpen[key] ? `<div class="accordion-body grid-2">${list.map(q => {
  const rGold = Math.floor(q.baseGold * gScale);
  const rXp = Math.floor(q.baseXp * gScale);
+ const reqLvl = q.reqLvl || 1;
+ const eligibleForQuest = questAssignedEligible.filter(m => levelFromXp(m.xp) >= reqLvl);
  const canSlot = state.passiveRuns.length < maxPassive;
- const hasMembers = idleEligible.length >= q.reqMembers;
+ const hasMembers = eligibleForQuest.length >= q.reqMembers;
+ const tPct = Math.round((q.treasureChance || 0.15) * 100);
  return `<div class="item-card">
  <div class="row-between"><strong>${q.name}</strong><span class="badge">${q.diff}</span></div>
  <span class="muted">${q.desc}</span>
- <div class="muted" style="font-size:11px;">Party: <strong>${q.reqMembers} idle member(s)</strong> • Time: <strong>${formatDuration(q.durSec)}</strong></div>
+ <div class="muted" style="font-size:11px;">Req. Lv. <strong>${reqLvl}</strong> • Party: <strong>${q.reqMembers} Quest-assigned</strong> • Treasure: <strong>${tPct}%</strong> • Bonus: <strong>${q.bonusLabel || 'Supplies'}</strong> • Time: <strong>${formatDuration(q.durSec)}</strong></div>
  <div class="muted" style="font-size:11px;">Reward (Lv.${gLv}): <strong>+${rGold.toLocaleString()}g</strong> • <strong>+${rXp.toLocaleString()} XP</strong></div>
- <button type="button" class="btn-gold btn-sm" ${canSlot && hasMembers ? '' : 'disabled'} data-start-passive="${q.id}">${!canSlot ? 'Slots Full' : !hasMembers ? `Need ${q.reqMembers} Idle` : `Dispatch (${formatDuration(q.durSec)})`}</button>
+ <button type="button" class="btn-gold btn-sm" ${canSlot && hasMembers ? '' : 'disabled'} data-start-passive="${q.id}">${!canSlot ? 'Slots Full' : !hasMembers ? `Req Lv.${reqLvl} (${eligibleForQuest.length}/${q.reqMembers})` : `Dispatch (${formatDuration(q.durSec)})`}</button>
  </div>`;
- }).join('')}</div>` : ''}
- </div>`;
+ }).join('')}</div></div>`;
 
  const passiveHtml = `
  <div class="card">
@@ -2934,12 +3273,13 @@ function getMaxClanMembers() {
  <span class="card-title">Passive Quest Slots: ${state.passiveRuns.length} / ${maxPassive} Active</span>
  <span class="badge idle">${nextLv ? `Next slot @ Guild Lv. ${nextLv}` : 'Max Slots Unlocked (5/5)'}</span>
  </div>
- <div class="muted" style="margin-top:4px;">Available idle members: <strong>${idleEligible.length}</strong></div>
+ <div class="muted" style="margin-top:4px;">Quest-assigned members ready: <strong>${questAssignedEligible.length}</strong> (assign members to <em>Quest</em> in Clan Roster)</div>
  </div>
  ${ongoingHtml}
- ${renderCat('supply', 'Supply Runs (1m – 15m)', PASSIVE_QUESTS.supply)}
- ${renderCat('scouting', 'Scouting & Espionage (30m – 2h)', PASSIVE_QUESTS.scouting)}
- ${renderCat('trade', 'Trade & Escort (4h – 8h)', PASSIVE_QUESTS.trade)}`;
+ <div class="card"><div class="row-between"><span class="muted">Passive pool randomizes &amp; resets every <strong>8 hours</strong> (next in <strong>${formatDuration(pResetLeft)}</strong>). Rewards supplement potions, food &amp; spells.</span><span class="badge">Quest Role: ${questAssignedEligible.length} Ready</span></div></div>
+ ${renderCat('supply', 'Supply Runs (1m – 15m)', (state.passivePool && state.passivePool.supply) || PASSIVE_QUESTS.supply)}
+ ${renderCat('scouting', 'Scouting & Espionage (30m – 2h)', (state.passivePool && state.passivePool.scouting) || PASSIVE_QUESTS.scouting)}
+ ${renderCat('trade', 'Trade & Escort (4h – 8h)', (state.passivePool && state.passivePool.trade) || PASSIVE_QUESTS.trade)}`;
 
  return `
  <div class="sub-tabs">
@@ -2959,30 +3299,30 @@ function getMaxClanMembers() {
  return `<div class="card">
  <div class="card-header"><span class="card-title">Inventory</span><button type="button" class="btn-sm" data-action="sell-all">Sell All Unequipped</button></div>
  </div>
- <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="weapons"><span>${state.invOpen.weapons?'▼':'▶'} Weapons</span><span class="accordion-badge">${weapons.length}</span></button>${state.invOpen.weapons?`<div class="accordion-body grid-2">${weapons.map(x=>`<div class="item-card"><strong>${x.g.name}</strong><span class="muted">${x.g.spec} • ATK +${x.g.atk}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${!canEquip(x.g,sel)?'disabled':''} data-equip-idx="${x.i}" data-member-id="${sel.id}" data-slot-ctx="inv">Equip (${sel.name})</button><button type="button" class="btn-xs" data-sell-gear="${x.i}">Sell (${Math.floor(x.g.price*0.55)}g)</button></div></div>`).join('')||'<span class="muted">Empty</span>'}</div>`:''}</div>
- <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="armours"><span>${state.invOpen.armours?'▼':'▶'} Armours</span><span class="accordion-badge">${armours.length}</span></button>${state.invOpen.armours?`<div class="accordion-body grid-2">${armours.map(x=>`<div class="item-card"><strong>${x.g.name}</strong><span class="muted">${SLOT_LABELS[x.g.slot]} (${x.g.spec}) • DEF +${x.g.def}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${!canEquip(x.g,sel)?'disabled':''} data-equip-idx="${x.i}" data-member-id="${sel.id}" data-slot-ctx="inv">Equip (${sel.name})</button><button type="button" class="btn-xs" data-sell-gear="${x.i}">Sell (${Math.floor(x.g.price*0.55)}g)</button></div></div>`).join('')||'<span class="muted">Empty</span>'}</div>`:''}</div>
- <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="treasures"><span>${state.invOpen.treasures?'▼':'▶'} Treasures</span><span class="accordion-badge">${state.treasures.length}</span></button>${state.invOpen.treasures?`<div class="accordion-body grid-2">${state.treasures.map((t,i)=>`<div class="item-card"><strong>${t.name}</strong><button type="button" class="btn-gold btn-sm" data-sell-treasure="${i}">Sell (${t.value}g)</button></div>`).join('')||'<span class="muted">Empty</span>'}</div>`:''}</div>
- <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="food"><span>${state.invOpen.food?'▼':'▶'} Food</span><span class="accordion-badge">${totalFood()}</span></button>${state.invOpen.food?`<div class="accordion-body grid-2">${FOOD_CATALOG.map(fd=>`<div class="item-card"><div class="row-between"><strong>${fd.name}</strong><span>x${state.foodInv[fd.id]||0}</span></div><span class="muted">Heals ${fd.heal} HP</span></div>`).join('')}</div>`:''}</div>
- <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="hpPots"><span>${state.invOpen.hpPots?'▼':'▶'} Health Potions</span><span class="accordion-badge">${totalPotions('hp')}</span></button>${state.invOpen.hpPots?`<div class="accordion-body grid-2">${hpPots.map(pt=>`<div class="item-card"><div class="row-between"><strong>${pt.name}</strong><span>x${state.potionInv[pt.id]||0}</span></div><span class="muted">Restores ${pt.heal} HP</span></div>`).join('')}</div>`:''}</div>
- <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="resPots"><span>${state.invOpen.resPots?'▼':'▶'} Energy &amp; Magic Potions</span><span class="accordion-badge">${totalPotions('en')+totalPotions('mp')}</span></button>${state.invOpen.resPots?`<div class="accordion-body grid-2">${resPots.map(pt=>`<div class="item-card"><div class="row-between"><strong>${pt.name}</strong><span>x${state.potionInv[pt.id]||0}</span></div><span class="muted">Restores ${pt.heal} ${pt.kind==='en'?'EN':'MP'}</span></div>`).join('')}</div>`:''}</div>`;
+ <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="weapons"><span>${state.invOpen.weapons?'▼':'▶'} Weapons</span><span class="accordion-badge">${weapons.length}</span></button>${state.invOpen.weapons?`<div class="accordion-body grid-2">${weapons.map(x=>`<div class="item-card"><strong>${x.g.name}</strong><span class="muted">${x.g.spec} • ATK +${x.g.atk}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${!canEquip(x.g,sel)?'disabled':''} data-equip-idx="${x.i}" data-member-id="${sel.id}" data-slot-ctx="inv">Equip (${sel.name})</button><button type="button" class="btn-xs" data-sell-gear="${x.i}">Sell (${Math.floor(x.g.price*0.55)}g)</button></div></div>`).join('')||'<span class="muted">Empty</span>'}</div></div>
+ <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="armours"><span>${state.invOpen.armours?'▼':'▶'} Armours</span><span class="accordion-badge">${armours.length}</span></button>${state.invOpen.armours?`<div class="accordion-body grid-2">${armours.map(x=>`<div class="item-card"><strong>${x.g.name}</strong><span class="muted">${SLOT_LABELS[x.g.slot]} (${x.g.spec}) • DEF +${x.g.def}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${!canEquip(x.g,sel)?'disabled':''} data-equip-idx="${x.i}" data-member-id="${sel.id}" data-slot-ctx="inv">Equip (${sel.name})</button><button type="button" class="btn-xs" data-sell-gear="${x.i}">Sell (${Math.floor(x.g.price*0.55)}g)</button></div></div>`).join('')||'<span class="muted">Empty</span>'}</div></div>
+ <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="treasures"><span>${state.invOpen.treasures?'▼':'▶'} Treasures</span><span class="accordion-badge">${state.treasures.length}</span></button>${state.invOpen.treasures?`<div class="accordion-body grid-2">${state.treasures.map((t,i)=>`<div class="item-card"><strong>${t.name}</strong><button type="button" class="btn-gold btn-sm" data-sell-treasure="${i}">Sell (${t.value}g)</button></div>`).join('')||'<span class="muted">Empty</span>'}</div></div>
+ <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="food"><span>${state.invOpen.food?'▼':'▶'} Food</span><span class="accordion-badge">${totalFood()}</span></button>${state.invOpen.food?`<div class="accordion-body grid-2">${FOOD_CATALOG.map(fd=>`<div class="item-card"><div class="row-between"><strong>${fd.name}</strong><span>x${state.foodInv[fd.id]||0}</span></div><span class="muted">Heals ${fd.heal} HP</span></div>`).join('')}</div></div>
+ <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="hpPots"><span>${state.invOpen.hpPots?'▼':'▶'} Health Potions</span><span class="accordion-badge">${totalPotions('hp')}</span></button>${state.invOpen.hpPots?`<div class="accordion-body grid-2">${hpPots.map(pt=>`<div class="item-card"><div class="row-between"><strong>${pt.name}</strong><span>x${state.potionInv[pt.id]||0}</span></div><span class="muted">Restores ${pt.heal} HP</span></div>`).join('')}</div></div>
+ <div class="card"><button type="button" class="accordion-header" data-acc="invOpen" data-key="resPots"><span>${state.invOpen.resPots?'▼':'▶'} Energy &amp; Magic Potions</span><span class="accordion-badge">${totalPotions('en')+totalPotions('mp')}</span></button>${state.invOpen.resPots?`<div class="accordion-body grid-2">${resPots.map(pt=>`<div class="item-card"><div class="row-between"><strong>${pt.name}</strong><span>x${state.potionInv[pt.id]||0}</span></div><span class="muted">Restores ${pt.heal} ${pt.kind==='en'?'EN':'MP'}</span></div>`).join('')}</div></div>`;
  }
 
  function renderShop() {
  const tCost = 200 + state.upgrades.treasuryRank * 250;
  return `<div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="gear"><span>${state.shopOpen.gear?'▼':'▶'} Gear Armory (9 Slots)</span><span class="accordion-badge">${GEAR_CATALOG.length}</span></button>
- ${state.shopOpen.gear?`<div class="accordion-body grid-2">${GEAR_CATALOG.map(g=>`<div class="item-card"><div class="row-between"><strong>${g.name}</strong><span>${g.price}g</span></div><span class="muted">${SLOT_LABELS[g.slot]} • ${g.spec} • ATK +${g.atk} DEF +${g.def}</span><button type="button" class="btn-gold btn-sm" ${state.gold<g.price?'disabled':''} data-buy-gear="${g.id}">Buy</button></div>`).join('')}</div>`:''}
+ ${state.shopOpen.gear?`<div class="accordion-body grid-2">${GEAR_CATALOG.filter(x=>!x.questOnly).map(g=>`<div class="item-card"><div class="row-between"><strong>${g.name}</strong><span>${g.price}g</span></div><span class="muted">${SLOT_LABELS[g.slot]} • ${g.spec} • ATK +${g.atk} DEF +${g.def}</span><button type="button" class="btn-gold btn-sm" ${state.gold<g.price?'disabled':''} data-buy-gear="${g.id}">Buy</button></div>`).join('')}</div>
  </div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="spells"><span>${state.shopOpen.spells?'▼':'▶'} Spells &amp; Tomes</span><span class="accordion-badge">${SPELLS_SHOP.length}</span></button>
- ${state.shopOpen.spells?`<div class="accordion-body grid-2">${SPELLS_SHOP.map(sp=>`<div class="item-card"><div class="row-between"><strong>${sp.name}</strong><span>${sp.price}g</span></div><span class="muted">${sp.desc}</span><button type="button" class="btn-gold btn-sm" ${state.gold<sp.price?'disabled':''} data-buy-spell="${sp.id}">Buy</button></div>`).join('')}</div>`:''}
+ ${state.shopOpen.spells?`<div class="accordion-body grid-2">${SPELLS_SHOP.map(sp=>`<div class="item-card"><div class="row-between"><strong>${sp.name}</strong><span>${sp.price}g</span></div><span class="muted">${sp.desc}</span><button type="button" class="btn-gold btn-sm" ${state.gold<sp.price?'disabled':''} data-buy-spell="${sp.id}">Buy</button></div>`).join('')}</div>
  </div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="food"><span>${state.shopOpen.food?'▼':'▶'} Food Rations</span><span class="accordion-badge">${FOOD_CATALOG.length} Tiers</span></button>
- ${state.shopOpen.food?`<div class="accordion-body grid-2">${FOOD_CATALOG.map(f=>`<div class="item-card"><div class="row-between"><strong>${f.name}</strong><span>${f.price}g</span></div><span class="muted">Heals ${f.heal} HP • Own: ${state.foodInv[f.id]||0}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${state.gold<f.price?'disabled':''} data-buy-food="${f.id}" data-qty="1">Buy 1</button><button type="button" class="btn-gold btn-xs" ${state.gold<f.price*5?'disabled':''} data-buy-food="${f.id}" data-qty="5">Buy 5</button><button type="button" class="btn-gold btn-xs" ${state.gold<f.price*10?'disabled':''} data-buy-food="${f.id}" data-qty="10">Buy 10</button></div></div>`).join('')}</div>`:''}
+ ${state.shopOpen.food?`<div class="accordion-body grid-2">${FOOD_CATALOG.map(f=>`<div class="item-card"><div class="row-between"><strong>${f.name}</strong><span>${f.price}g</span></div><span class="muted">Heals ${f.heal} HP • Own: ${state.foodInv[f.id]||0}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${state.gold<f.price?'disabled':''} data-buy-food="${f.id}" data-qty="1">Buy 1</button><button type="button" class="btn-gold btn-xs" ${state.gold<f.price*5?'disabled':''} data-buy-food="${f.id}" data-qty="5">Buy 5</button><button type="button" class="btn-gold btn-xs" ${state.gold<f.price*10?'disabled':''} data-buy-food="${f.id}" data-qty="10">Buy 10</button></div></div>`).join('')}</div>
  </div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="potions"><span>${state.shopOpen.potions?'▼':'▶'} Potions &amp; Elixirs</span><span class="accordion-badge">${POTION_CATALOG.length} Tiers</span></button>
  ${state.shopOpen.potions?`<div class="accordion-body grid-2">${POTION_CATALOG.map(p=>{
  const resLbl = p.kind === 'en' ? 'EN' : p.kind === 'mp' ? 'MP' : 'HP';
  return `<div class="item-card"><div class="row-between"><strong>${p.name}</strong><span>${p.price}g</span></div><span class="muted">Restores ${p.heal} ${resLbl} • Own: ${state.potionInv[p.id]||0}</span><div class="btn-row"><button type="button" class="btn-gold btn-xs" ${state.gold<p.price?'disabled':''} data-buy-pot="${p.id}" data-qty="1">Buy 1</button><button type="button" class="btn-gold btn-xs" ${state.gold<p.price*5?'disabled':''} data-buy-pot="${p.id}" data-qty="5">Buy 5</button><button type="button" class="btn-gold btn-xs" ${state.gold<p.price*10?'disabled':''} data-buy-pot="${p.id}" data-qty="10">Buy 10</button></div></div>`;
- }).join('')}</div>`:''}
+ }).join('')}</div>
  </div>
  <div class="card"><button type="button" class="accordion-header" data-acc="shopOpen" data-key="upgrades"><span>${state.shopOpen.upgrades?'▼':'▶'} Guild Upgrades</span><span class="accordion-badge">Purchasable</span></button>
  ${state.shopOpen.upgrades?`<div class="accordion-body grid-2">
@@ -2990,12 +3330,13 @@ function getMaxClanMembers() {
  <div class="item-card"><div class="row-between"><strong>Treasury Expansion</strong><span>Rank ${state.upgrades.treasuryRank}</span></div><span class="muted">+500g Vault cap per rank.</span><button type="button" class="btn-gold btn-sm" ${state.gold<tCost?'disabled':''} data-buy-upg="treasury">Expand (${tCost}g)</button></div>
  <div class="item-card"><div class="row-between"><strong>Guild Banner Charter</strong><span>${state.upgrades.bannerOwned?'Owned':'400g'}</span></div><span class="muted">+20% XP &amp; +15% Business income.</span><button type="button" class="btn-gold btn-sm" ${state.upgrades.bannerOwned||state.gold<400?'disabled':''} data-buy-upg="banner">${state.upgrades.bannerOwned?'Owned':'Buy (400g)'}</button></div>
  <div class="item-card"><div class="row-between"><strong>Training Grounds</strong><span>${state.upgrades.trainingOwned?'Owned':'500g'}</span></div><span class="muted">Boosts passive Training XP/s.</span><button type="button" class="btn-gold btn-sm" ${state.upgrades.trainingOwned||state.gold<500?'disabled':''} data-buy-upg="training">${state.upgrades.trainingOwned?'Owned':'Buy (500g)'}</button></div>
- </div>`:''}
+ </div>
  </div>`;
  }
 
  function renderLedger() {
  const rate = getBusinessRate(), cap = getVaultCap();
+ const busyBizId = isAnyBusinessBuilding();
  return `<div class="card">
  <div class="card-header"><span class="card-title">Guild Vault</span><button type="button" class="btn-gold" ${Math.floor(state.vault)<=0?'disabled':''} data-action="collect-vault">Collect ${Math.floor(state.vault)}g</button></div>
  <div class="bar-wrap"><div class="fill-vault" style="width:${Math.min(100,(state.vault/cap)*100)}%"></div></div>
@@ -3004,20 +3345,24 @@ function getMaxClanMembers() {
  <div class="card"><div class="card-title" style="margin-bottom:8px;">Clan Businesses (Click any business to hire Managers &amp; Workers)</div>
  <div class="grid-2">${BUSINESSES.map(b => {
  const lvl = state.businesses[b.id] || 0;
+ const reqGuildLvl = getBusinessUnlockLevel(b.id);
+ const guildLvl = xpProgress(state.clanXp).lvl;
+ const lockedByLvl = lvl === 0 && guildLvl < reqGuildLvl;
  const cost = Math.floor(b.baseCost * Math.pow(1.45, lvl));
  const timer = state.bizTimers[b.id];
  const isBuilding = !!timer;
+ const blockedByOther = !isBuilding && busyBizId && busyBizId !== b.id;
  const leftSec = isBuilding ? Math.max(0, Math.ceil((timer.endsAt - Date.now()) / 1000)) : 0;
  const pct = isBuilding ? Math.min(100, Math.max(0, ((Date.now() - timer.startedAt) / Math.max(1, timer.endsAt - timer.startedAt)) * 100)) : 0;
  const buildDur = getBizBuildSeconds(b.id, lvl + 1);
  const mgr = state.bizManagers[b.id] ? getMember(state.bizManagers[b.id]) : null;
  const wCnt = (state.bizWorkers[b.id] || []).length;
- return `<div class="item-card clickable" data-open-biz="${b.id}">
- <div class="row-between"><strong>${b.name}</strong><span class="badge">${lvl > 0 ? 'Lv.' + lvl : 'Unowned'}</span></div>
- <div class="muted">Synergy: ${b.spec} • Mgr: ${mgr?mgr.name:'None'} • Workers: ${wCnt}</div>
+ return `<div class="item-card ${lockedByLvl ? '' : 'clickable'}" ${lockedByLvl ? '' : `data-open-biz="${b.id}"`}>
+ <div class="row-between"><strong>${lockedByLvl ? '🔒 ' : ''}${b.name}</strong><span class="badge ${lockedByLvl ? 'idle' : ''}">${lockedByLvl ? `Req. Guild Lv.${reqGuildLvl}` : (lvl > 0 ? 'Lv.' + lvl : 'Unowned')}</span></div>
+ <div class="muted">Synergy: ${b.spec} • Unlock: Guild Lv.${reqGuildLvl} • Mgr: ${mgr?mgr.name:'None'} • Workers: ${wCnt}</div>
  ${isBuilding
  ? `<div class="muted" style="font-size:11px;color:var(--gold-bright);">${lvl === 0 ? 'Constructing' : 'Upgrading'} (${formatDuration(leftSec)})</div><div class="bar-wrap slim"><div class="fill-xp" style="width:${pct}%"></div></div>`
- : `<button type="button" class="btn-gold btn-sm" ${state.gold<cost || blockedByOther?'disabled':''} data-buy-biz="${b.id}">${blockedByOther ? 'Build Queue Busy' : (lvl === 0 ? 'Purchase' : 'Upgrade')} (${cost}g • ${formatDuration(buildDur)})</button>`}
+ : `<button type="button" class="btn-gold btn-sm" ${lockedByLvl || state.gold<cost || blockedByOther?'disabled':''} data-buy-biz="${b.id}">${lockedByLvl ? `Guild Lv. ${reqGuildLvl} Required` : (blockedByOther ? 'Build Queue Busy' : (lvl === 0 ? 'Purchase' : 'Upgrade'))} (${cost}g • ${formatDuration(buildDur)})</button>`}
  </div>`;
  }).join('')}</div>
  </div>`;
@@ -3088,9 +3433,7 @@ function getMaxClanMembers() {
  <strong style="color:var(--gold-bright);">Welcome Back! Offline Report (${formatDuration(r.elapsedSec)} / 8h cap)</strong>
  <div class="muted" style="margin-top:2px;">
  Vault accrued: <strong>+${r.earnedGold.toLocaleString()}g</strong>
- ${r.completedBuilds > 0 ? ` • Builds finished: <strong>${r.completedBuilds}</strong>` : ''}
- ${r.completedQuests > 0 ? ` • Passive quests ready: <strong>${r.completedQuests}</strong>` : ''}
- </div>
+ ${r.completedBuilds > 0 ? ` • Builds finished: <strong>${r.completedBuilds}</strong>` : ''}${r.completedQuests > 0 ? ` • Passive quests ready: <strong>${r.completedQuests}</strong>` : ''}</div>
  </div>
  <button type="button" class="btn-gold btn-sm" data-action="dismiss-offline">Dismiss</button>
  </div>`;
@@ -3123,7 +3466,7 @@ function getMaxClanMembers() {
 
  /* Safe Event Delegation */
  document.addEventListener('click', (e) => {
- const el = e.target.closest('button, .stock-info-area, .item-card.clickable, .fighter-card, #modalOverlay');
+ const el = e.target.closest('button, .supply-cell, .stock-info-area, .item-card.clickable, .fighter-card, #modalOverlay');
  if (!el) return;
 
  if (el.id === 'modalOverlay' && e.target === el) { closeModal(); return; }
@@ -3168,7 +3511,6 @@ function getMaxClanMembers() {
  }
  render(); return;
  }
- if (el.dataset.action === 'toggle-speed') { state.combatSpeed = state.combatSpeed === 2 ? 1 : 2; render(); return; }
  if (el.dataset.useSupply) {
  if (state.bonusActionUsed && state.turnPhase === 'player') {
  showToast('Bonus Action already used this turn!');
@@ -3178,16 +3520,16 @@ function getMaxClanMembers() {
  const target = getSelectedCombatMember();
  if (!target) return;
  if (type === 'food' && (state.foodCd || 0) === 0 && totalFood() > 0) {
- const fd = consumeHighest(FOOD_CATALOG, state.foodInv);
+ const fd = consumeSupplyWithFallback('food');
  if (fd) { target.currentHp = Math.min(getMemberMaxHp(target), (target.currentHp ?? getMemberMaxHp(target)) + fd.heal); state.foodCd = 3; state.bonusActionUsed = true; showToast(`Bonus Action: Ate ${fd.name} (+${fd.heal} HP)`); render(); }
  } else if (type === 'hp' && (state.hpPotCd || 0) === 0 && totalPotions('hp') > 0) {
- const pt = consumeHighest(POTION_CATALOG, state.potionInv, 'hp');
+ const pt = consumeSupplyWithFallback('hp');
  if (pt) { target.currentHp = Math.min(getMemberMaxHp(target), (target.currentHp ?? getMemberMaxHp(target)) + pt.heal); state.hpPotCd = 4; state.bonusActionUsed = true; showToast(`Bonus Action: Drank ${pt.name} (+${pt.heal} HP)`); render(); }
  } else if (type === 'en' && (state.enPotCd || 0) === 0 && totalPotions('en') > 0) {
- const pt = consumeHighest(POTION_CATALOG, state.potionInv, 'en');
+ const pt = consumeSupplyWithFallback('en');
  if (pt) { target.currentEnergy = Math.min(getMemberMaxEn(target), (target.currentEnergy ?? getMemberMaxEn(target)) + pt.heal); state.enPotCd = 4; state.bonusActionUsed = true; showToast(`Bonus Action: Drank ${pt.name} (+${pt.heal} EN)`); render(); }
  } else if (type === 'mp' && (state.mpPotCd || 0) === 0 && totalPotions('mp') > 0) {
- const pt = consumeHighest(POTION_CATALOG, state.potionInv, 'mp');
+ const pt = consumeSupplyWithFallback('mp');
  if (pt) { target.currentMagic = Math.min(getMemberMaxMp(target), (target.currentMagic ?? getMemberMaxMp(target)) + pt.heal); state.mpPotCd = 4; state.bonusActionUsed = true; showToast(`Bonus Action: Drank ${pt.name} (+${pt.heal} MP)`); render(); }
  }
  return;
@@ -3246,6 +3588,8 @@ function getMaxClanMembers() {
  if (aq && !aq.claimed && aq.progress >= aq.target) {
  aq.claimed = true; state.activeDailyQuestId = null;
  state.gold += aq.rewardGold; state.clanXp += aq.rewardXp;
+ const lead = getActiveFighters()[0];
+ if (lead) lead.xp += Math.floor(aq.rewardXp * 0.75);
  pushLog(`Daily Quest complete: +${aq.rewardGold}g, +${aq.rewardXp} Guild XP!`);
  showToast(`Claimed +${aq.rewardGold}g!`); playSfx('loot'); render();
  }
@@ -3267,17 +3611,18 @@ function getMaxClanMembers() {
  if (!found) return;
  const q = found.quest, maxSlots = getMaxPassiveSlots();
  if (state.passiveRuns.length >= maxSlots) { showToast('All passive quest slots are full.'); return; }
- const idleMembers = state.members.filter(m => m.role === 'idle' && !m.injured).slice(0, q.reqMembers);
- if (idleMembers.length < q.reqMembers) { showToast(`Need ${q.reqMembers} idle members.`); return; }
+ const reqLvl = q.reqLvl || 1;
+ const busyIds = new Set(state.passiveRuns.flatMap(r => r.memberIds || []));
+ const questMembers = state.members.filter(m => m.role === 'quest' && !m.injured && !busyIds.has(m.id) && levelFromXp(m.xp) >= reqLvl).slice(0, q.reqMembers);
+ if (questMembers.length < q.reqMembers) { showToast(`Need ${q.reqMembers} Quest-assigned member(s) at Lv. ${reqLvl}+.`); return; }
  const gScale = guildLevelScale(xpProgress(state.clanXp).lvl), now = Date.now();
- idleMembers.forEach(m => m.role = 'quest');
  state.passiveRuns.push({
  runId: 'pr_' + now + '_' + Math.random().toString(36).slice(2, 6),
- questId: q.id, name: q.name, memberIds: idleMembers.map(m => m.id),
+ questId: q.id, cat: found.cat, name: q.name, memberIds: questMembers.map(m => m.id),
  startedAt: now, endsAt: now + q.durSec * 1000,
- rewardGold: Math.floor(q.baseGold * gScale), rewardXp: Math.floor(q.baseXp * gScale)
+ reqLvl: reqLvl, treasureChance: q.treasureChance ?? 0.15, rewardGold: Math.floor(q.baseGold * gScale * 0.85), rewardXp: Math.floor(q.baseXp * gScale * 0.75)
  });
- pushLog(`Dispatched ${idleMembers.map(m=>m.name).join(', ')} on ${q.name}.`);
+ pushLog(`Dispatched ${questMembers.map(m=>m.name).join(', ')} on passive quest ${q.name}.`);
  playSfx('click'); render(); return;
  }
  if (el.dataset.claimPassive) {
@@ -3286,11 +3631,43 @@ function getMaxClanMembers() {
  const run = state.passiveRuns[idx];
  if (Date.now() >= run.endsAt) {
  state.gold += run.rewardGold; state.clanXp += Math.floor(run.rewardXp * 0.5);
+ state.potionInv.minor_pot = (state.potionInv.minor_pot || 0) + 2;
+ state.potionInv.draught_vigor = (state.potionInv.draught_vigor || 0) + 1;
+ state.foodInv.hearth_bread = (state.foodInv.hearth_bread || 0) + 2;
+ const tChance = run.treasureChance ?? 0.15;
+ if (Math.random() < tChance) {
+ const poolIdx = tChance >= 0.65 ? Math.min(TREASURE_LOOT.length - 1, 2 + Math.floor(Math.random() * 2)) : (tChance >= 0.3 ? Math.floor(Math.random() * 3) : 0);
+ const tr = Object.assign({}, TREASURE_LOOT[poolIdx]);
+ state.treasures.push(tr);
+ pushLog(`Passive quest found treasure: ${tr.name}!`);
+ }
+ if (run.cat === 'trade' && Math.random() < 0.5) {
+ const lead = getActiveFighters()[0];
+ if (lead) lead.atk += 1;
+ pushLog('Passive trade charter yielded a supplemental Spell Tome (+1 Lead ATK)!');
+ }
  const share = Math.floor(run.rewardXp / Math.max(1, run.memberIds.length));
  run.memberIds.forEach(id => {
  const m = getMember(id);
- if (m) { m.xp += share; if (m.role === 'quest') m.role = 'idle'; }
+ if (m) m.xp += share;
  });
+ const qReqLvl = run.reqLvl || 1;
+ const gLvlNow = xpProgress(state.clanXp).lvl;
+ const runitePool = GEAR_CATALOG.filter(g => g.questOnly && g.tier === 'runite');
+ const topPool = GEAR_CATALOG.filter(g => g.questOnly && (g.tier === 'dragon' || g.tier === 'dragonhide' || g.tier === 'crystal'));
+ // Runite starts at 0.5% (0.005) on low-level quests and scales up to ~12% on high-level quests
+ const runiteChance = Math.min(0.12, 0.005 + Math.max(0, qReqLvl - 1) * 0.0014);
+ // Top tier only drops on high-level quests (reqLvl >= 50) or high guild level (60+)
+ const topChance = (qReqLvl >= 50 || gLvlNow >= 60) ? Math.min(0.08, 0.01 + Math.max(0, qReqLvl - 50) * 0.002) : 0;
+ if (topPool.length && Math.random() < topChance) {
+ const drop = topPool[Math.floor(Math.random() * topPool.length)];
+ state.inventory.push(drop.id);
+ pushLog(`Quest discovery: ${drop.name} (${drop.tier.toUpperCase()}) added to Inventory!`);
+ } else if (runitePool.length && Math.random() < runiteChance) {
+ const drop = runitePool[Math.floor(Math.random() * runitePool.length)];
+ state.inventory.push(drop.id);
+ pushLog(`Quest discovery: ${drop.name} (${drop.tier.toUpperCase()}) added to Inventory!`);
+ }
  state.passiveRuns.splice(idx, 1);
  pushLog(`Passive quest complete (${run.name}): +${run.rewardGold}g, +${run.rewardXp} XP!`);
  showToast(`Claimed +${run.rewardGold}g!`); playSfx('loot'); render();
@@ -3343,6 +3720,11 @@ function getMaxClanMembers() {
  const m = getMember(el.dataset.memberId);
  if (m) {
  if (m.injured && el.dataset.setRole !== 'idle') { showToast(`${m.name} is injured.`); return; }
+ if (el.dataset.setRole === 'training' && m.role !== 'training') {
+ const usedSlots = state.members.filter(x => x.role === 'training').length;
+ const maxTrain = getMaxTrainingSlots();
+ if (usedSlots >= maxTrain) { showToast(`Training slots full (${usedSlots}/${maxTrain}).`); return; }
+ }
  m.role = el.dataset.setRole;
  if (m.role !== 'business') m.assignedBusiness = null;
  if (el.dataset.reopen) openMemberModal(m.id); else render();
@@ -3494,6 +3876,51 @@ function getMaxClanMembers() {
  return;
  }
 
+ if (el.dataset.openSupply) {
+ if (e.target.closest('select, button')) return;
+ openSupplyModal(el.dataset.openSupply, false);
+ return;
+ }
+ if (el.dataset.toggleSupplyPicker) {
+ openSupplyModal(el.dataset.toggleSupplyPicker, true);
+ return;
+ }
+ if (el.dataset.pickSupplyItem) {
+ const kind = el.dataset.pickSupplyItem;
+ const itemId = el.dataset.supplyItemId || 'auto';
+ state.selectedSupplyId[kind] = itemId;
+ saveState();
+ openSupplyModal(kind, true);
+ render();
+ return;
+ }
+ if (el.dataset.useBestSupply) {
+ const kind = el.dataset.useBestSupply;
+ state.selectedSupplyId[kind] = 'auto';
+ const best = getBestSupplyItem(kind);
+ const target = getSelectedCombatMember();
+ if (best && target) {
+ const inv = getSupplyInv(kind);
+ if ((inv[best.id] || 0) > 0) {
+ inv[best.id]--;
+ if (kind === 'food' || kind === 'hp') {
+ target.currentHp = Math.min(getMemberMaxHp(target), (target.currentHp ?? getMemberMaxHp(target)) + best.heal);
+ if (kind === 'food') state.foodCd = 3; else state.hpPotCd = 4;
+ } else if (kind === 'en') {
+ target.currentEnergy = Math.min(getMemberMaxEn(target), (target.currentEnergy ?? getMemberMaxEn(target)) + best.heal);
+ state.enPotCd = 4;
+ } else if (kind === 'mp') {
+ target.currentMagic = Math.min(getMemberMaxMp(target), (target.currentMagic ?? getMemberMaxMp(target)) + best.heal);
+ state.mpPotCd = 4;
+ }
+ state.bonusActionUsed = true;
+ showToast(`Used best: ${best.name} (+${best.heal})`);
+ }
+ }
+ closeModal();
+ render();
+ return;
+ }
  if (el.dataset.openMember) { openMemberModal(el.dataset.openMember); return; }
  if (el.dataset.openBiz) { openBusinessModal(el.dataset.openBiz); return; }
  if (el.dataset.openStock) { openStockModal(el.dataset.openStock); return; }
