@@ -2714,7 +2714,7 @@ function getMaxClanMembers() {
  const lastCast = state.lastCastSkillId[f.id];
  return `<div class="fighter-card ${f.id===selected.id?'selected':''} ${isActing?'acting':''}" data-swap-member="${f.id}" title="Click to switch member">
  
-<div class="sprite-box ${hAnim}" data-hero-sprite="${f.id}">
+ <div class="sprite-box ${hAnim}" data-hero-sprite="${f.id}">
  ${renderHeroSvg(f)}
  ${f.injured ? `<div class="injured-cross-badge">+</div>` : ''}
  </div>
@@ -2734,7 +2734,7 @@ function getMaxClanMembers() {
  }).join('')}</div>
  <div class="monster-card-arena ${state.turnPhase==='enemy'?'acting':''}">
  
-<div class="sprite-box" id="monsterSpriteBox">${renderMonsterSvg(mon)}</div>
+ <div class="sprite-box" id="monsterSpriteBox">${renderMonsterSvg(mon)}</div>
  <div><strong>${mon.name} <span class="badge">Lv.${mon.level}</span></strong></div>
  <div class="bar-wrap"><div class="fill-hp" style="width:${Math.max(0,(state.monsterHp/mon.hp)*100)}%"></div></div>
  <div class="muted">HP ${Math.max(0,Math.floor(state.monsterHp))}/${mon.hp} • +${mon.gold}g / +${mon.xp.toLocaleString()} XP</div>
