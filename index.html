@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ironhearth Guild — Live Game (v15)</title>
+  <style>
+    :root { --bg:#140e0a; --panel:#211711; --card:#2c1f17; --gold:#d4af37; --purple:#5b2d8e; --text:#f3e8d2; --muted:#b8a384; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:16px; }
+    .shell { max-width:960px; margin:0 auto; background:var(--panel); border:1px solid rgba(212,175,55,.35); border-radius:14px; padding:18px; }
+    .header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid rgba(212,175,55,.25); padding-bottom:12px; }
+    .crest { width:44px; height:44px; border-radius:10px; background:var(--purple); border:2px solid var(--gold); display:grid; place-items:center; font-weight:700; }
+    .row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    button { background:var(--card); color:var(--text); border:1px solid rgba(212,175,55,.45); border-radius:8px; padding:8px 12px; cursor:pointer; }
+    button.primary { background:var(--purple); border-color:var(--gold); }
+    .arena { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-top:16px; padding:18px; background:#1a120d; border-radius:12px; border:1px solid rgba(212,175,55,.25); }
+    .unit { text-align:center; min-width:110px; }
+    @keyframes lungeRight { 0%,100%{transform:translateX(0)} 50%{transform:translateX(28px)} }
+    @keyframes lungeLeft  { 0%,100%{transform:translateX(0)} 50%{transform:translateX(-28px)} }
+    @keyframes hitShake   { 0%,100%{transform:translateX(0)} 30%{transform:translateX(-7px)} 70%{transform:translateX(7px)} }
+    .anim-atk-p { animation:lungeRight 300ms ease-out; }
+    .anim-atk-e { animation:lungeLeft 300ms ease-out; }
+    .anim-hurt  { animation:hitShake 300ms ease-in-out; }
+    .muted { color:var(--muted); font-size:.9rem; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="header">
+      <div class="row">
+        <div class="crest">IG</div>
+        <div>
+          <h1 id="guildTitle" style="margin:0;font-size:1.3rem;cursor:pointer;">Ironhearth Guild</h1>
+          <div id="guildMeta" class="muted">Lv. 1 • Save: guild_gold_save_v15</div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="primary" id="btnFight">Run Turn Round</button>
+        <button id="btnImport">Import JSON</button>
+        <button id="btnExport">Export JSON</button>
+        <input id="fileInput" type="file" accept="application/json" style="display:none;" />
+      </div>
+    </div>
+    <div class="arena">
+      <div id="playerUnit" class="unit"><div><strong>Bram Ironfoot</strong></div><div class="muted">HP <span id="pHp">150</span>/150</div></div>
+      <div id="turnBanner" class="muted">Ready (Action + Bonus • 0.5s pause)</div>
+      <div id="enemyUnit" class="unit"><div><strong>Goblin Cutthroat</strong></div><div class="muted">HP <span id="eHp">90</span>/90</div></div>
+    </div>
+  </div>
+  <script>
+    const SAVE_KEY = "guild_gold_save_v15";
+    let combatEpoch = 0, turnBusy = false;
+    let state = (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || { name:"Ironhearth Guild", level:1 }; } catch { return { name:"Ironhearth Guild", level:1 }; } })();
+    const wait = (ms, ep) => new Promise(r => setTimeout(() => r(ep === combatEpoch), ms));
+    const save = () => localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    const render = () => {
+      document.getElementById("guildTitle").textContent = state.name || "Ironhearth Guild";
+      document.getElementById("guildMeta").textContent = `Lv. ${state.level || 1} • Save: ${SAVE_KEY}`;
+    };
+    document.getElementById("guildTitle").addEventListener("click", () => {
+      const next = prompt("Guild name:", state.name);
+      if (next && next.trim()) { state.name = next.trim(); save(); render(); }
+    });
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ironhearth_guild_v15_save.json"; a.click();
+    });
+    const input = document.getElementById("fileInput");
+    document.getElementById("btnImport").addEventListener("click", () => input.click());
+    input.addEventListener("change", () => {
+      const f = input.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { state = JSON.parse(r.result); save(); render(); } catch {} };
+      r.readAsText(f);
+    });
+    document.getElementById("btnFight").addEventListener("click", async () => {
+      if (turnBusy) return; turnBusy = true; const ep = combatEpoch;
+      const pEl = playerUnit, eEl = enemyUnit, banner = turnBanner;
+      try {
+        banner.textContent = "Player Action: Attack";
+        pEl.classList.remove("anim-atk-p","anim-hurt"); void pEl.offsetWidth; pEl.classList.add("anim-atk-p");
+        if (!(await wait(160, ep))) return;
+        eEl.classList.add("anim-hurt"); eHp.textContent = String(Math.max(0, Number(eHp.textContent) - 18));
+        if (!(await wait(340, ep))) return; eEl.classList.remove("anim-hurt");
+        banner.textContent = "Inter-turn pause (0.5s)...";
+        if (!(await wait(500, ep))) return;
+        banner.textContent = "Enemy Action: Attack";
+        eEl.classList.remove("anim-atk-e","anim-hurt"); void eEl.offsetWidth; eEl.classList.add("anim-atk-e");
+        if (!(await wait(160, ep))) return;
+        pEl.classList.add("anim-hurt"); pHp.textContent = String(Math.max(0, Number(pHp.textContent) - 10));
+        if (!(await wait(340, ep))) return; pEl.classList.remove("anim-hurt");
+        banner.textContent = "Round complete";
+      } finally { if (ep === combatEpoch) turnBusy = false; }
+    });
+    render();
+  </script>
+</body>
+</html>
